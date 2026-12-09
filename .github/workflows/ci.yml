@@ -23,3 +23,17 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
+
+  parser:
+    name: parser — python tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/parser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests

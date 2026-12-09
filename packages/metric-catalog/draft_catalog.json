@@ -1,0 +1,1682 @@
+[
+  {
+    "metric_key": "statistic_room_count_total_rooms",
+    "label": "Room Count / Total Rooms",
+    "section": "STATISTIC",
+    "segment": "Room Count / Total Rooms",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 0,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B9"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_available_rooms",
+    "label": "Available Rooms",
+    "section": "STATISTIC",
+    "segment": "Available Rooms",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 1,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B10"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_occupancy",
+    "label": "% Occupancy",
+    "section": "STATISTIC",
+    "segment": "% Occupancy",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 2,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B11"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_paying_room",
+    "label": "Paying Room",
+    "section": "STATISTIC",
+    "segment": "Paying Room",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 3,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B12"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_occupancy_with_comp",
+    "label": "% Occupancy With Comp",
+    "section": "STATISTIC",
+    "segment": "% Occupancy With Comp",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 4,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B13"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_compliment_rooms",
+    "label": "Compliment Rooms",
+    "section": "STATISTIC",
+    "segment": "Compliment Rooms",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 5,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B14"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_out_of_order_rooms",
+    "label": "Out Of Order Rooms",
+    "section": "STATISTIC",
+    "segment": "Out Of Order Rooms",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 6,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B15"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_house_use",
+    "label": "House use",
+    "section": "STATISTIC",
+    "segment": "House use",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 7,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B16"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_person_in_house",
+    "label": "Person in House",
+    "section": "STATISTIC",
+    "segment": "Person in House",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 8,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B17"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_average_room_rate",
+    "label": "Average Room Rate",
+    "section": "STATISTIC",
+    "segment": "Average Room Rate",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 9,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B18"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_revpar",
+    "label": "RevPar",
+    "section": "STATISTIC",
+    "segment": "RevPar",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 10,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B19"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "statistic_average_gross_room_rate",
+    "label": "Average Gross Room Rate",
+    "section": "STATISTIC",
+    "segment": "Average Gross Room Rate",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 11,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B20"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "sales_performance_indicator_food_and_beverage_sales_coefficient",
+    "label": "Food and Beverage Sales Coefficient",
+    "section": "SALES PERFORMANCE INDICATOR",
+    "segment": "Food and Beverage Sales Coefficient",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 12,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B23"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "sales_performance_indicator_gallery",
+    "label": "Gallery",
+    "section": "SALES PERFORMANCE INDICATOR",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 13,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B24"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "sales_performance_indicator_spa_sales_coefficient",
+    "label": "Spa Sales Coefficient",
+    "section": "SALES PERFORMANCE INDICATOR",
+    "segment": "Spa Sales Coefficient",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 14,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B25"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "sales_performance_indicator_minor_operating_department_sales_coefficient",
+    "label": "Minor Operating Department Sales Coefficient",
+    "section": "SALES PERFORMANCE INDICATOR",
+    "segment": "Minor Operating Department Sales Coefficient",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 15,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B26"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "sales_performance_indicator_total_sales_coefficient",
+    "label": "TOTAL SALES COEFFICIENT",
+    "section": "SALES PERFORMANCE INDICATOR",
+    "segment": null,
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 16,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B27"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_package_breakfast_package",
+    "label": "Breakfast (Package)",
+    "section": "Guest In-House Food and Beverage Cover (Package)",
+    "segment": "Breakfast (Package)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 17,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B31"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_package_lunch_package",
+    "label": "Lunch (Package)",
+    "section": "Guest In-House Food and Beverage Cover (Package)",
+    "segment": "Lunch (Package)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 18,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B32"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_package_dinner_package",
+    "label": "Dinner (Package)",
+    "section": "Guest In-House Food and Beverage Cover (Package)",
+    "segment": "Dinner (Package)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 19,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B33"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_package_total_guest_in_house_package",
+    "label": "TOTAL GUEST IN-HOUSE (Package)",
+    "section": "Guest In-House Food and Beverage Cover (Package)",
+    "segment": null,
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 20,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B34"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_breakfast_up_sell",
+    "label": "Breakfast (Up-sell)",
+    "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+    "segment": "Breakfast (Up-sell)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 21,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B37"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_lunch_up_sell",
+    "label": "Lunch (Up-sell)",
+    "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+    "segment": "Lunch (Up-sell)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 22,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B38"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_dinner_up_sell",
+    "label": "Dinner (Up-sell)",
+    "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+    "segment": "Dinner (Up-sell)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 23,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B39"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_total_guest_in_house_up_sell",
+    "label": "TOTAL GUEST IN-HOUSE (Up-sell)",
+    "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+    "segment": null,
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 24,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B40"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_cover_breakfast",
+    "label": "Breakfast",
+    "section": "GUEST IN-HOUSE COVER",
+    "segment": "Breakfast",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 25,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B43"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_cover_lunch",
+    "label": "Lunch",
+    "section": "GUEST IN-HOUSE COVER",
+    "segment": "Lunch",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 26,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B44"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_cover_dinner",
+    "label": "Dinner",
+    "section": "GUEST IN-HOUSE COVER",
+    "segment": "Dinner",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 27,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B45"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_in_house_cover_total_guest_in_house_cover",
+    "label": "TOTAL GUEST IN-HOUSE COVER",
+    "section": "GUEST IN-HOUSE COVER",
+    "segment": null,
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 28,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B46"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_breakfast_outsider",
+    "label": "Breakfast (Outsider)",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": "Breakfast (Outsider)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 29,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B49"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_lunch_outsider",
+    "label": "Lunch (Outsider)",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": "Lunch (Outsider)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 30,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B50"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_dinner_outsider",
+    "label": "Dinner (Outsider)",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": "Dinner (Outsider)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 31,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B51"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_total_outsider_guest_cover",
+    "label": "TOTAL OUTSIDER GUEST COVER",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": null,
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 32,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B52"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_total_food_and_beverage_guest_cover",
+    "label": "TOTAL FOOD AND BEVERAGE GUEST COVER",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": null,
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 33,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B53"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_upselling_capture_rate_to_total_in_house_guest",
+    "label": "Upselling Capture Rate to Total In-House Guest",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": "Upselling Capture Rate to Total In-House Guest",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 34,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B54"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "outsider_guest_cover_overall_food_and_beverage_average_check_idr",
+    "label": "Overall Food and Beverage Average Check (IDR)",
+    "section": "OUTSIDER GUEST COVER",
+    "segment": "Overall Food and Beverage Average Check (IDR)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 35,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B55"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "spa_performance_indicator_no_of_guest_spa_treatment_package_inclusion",
+    "label": "No of Guest Spa Treatment (Package/Inclusion)",
+    "section": "SPA PERFORMANCE INDICATOR",
+    "segment": "No of Guest Spa Treatment (Package/Inclusion)",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 36,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B58"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "spa_performance_indicator_number_of_guest_spa_treatment_include_outsider_up_sell",
+    "label": "Number of Guest Spa Treatment Include Outsider (Up-sell)",
+    "section": "SPA PERFORMANCE INDICATOR",
+    "segment": "Number of Guest Spa Treatment Include Outsider (Up-sell)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 37,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B59"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "spa_performance_indicator_total_number_of_guest",
+    "label": "Total Number of Guest",
+    "section": "SPA PERFORMANCE INDICATOR",
+    "segment": "Total Number of Guest",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 38,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B60"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "spa_performance_indicator_average_spa_check_idr",
+    "label": "Average Spa Check (IDR)",
+    "section": "SPA PERFORMANCE INDICATOR",
+    "segment": "Average Spa Check (IDR)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 39,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B61"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "spa_performance_indicator_guest_capture_rate_up_sell_to_total_in_house_guest",
+    "label": "Guest Capture Rate (Up-sell) to Total In House Guest",
+    "section": "SPA PERFORMANCE INDICATOR",
+    "segment": "Guest Capture Rate (Up-sell) to Total In House Guest",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 40,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B62"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "laundry_performance_indicator_no_of_room_laundry_package_inclusion",
+    "label": "No of Room Laundry (Package/Inclusion)",
+    "section": "LAUNDRY PERFORMANCE INDICATOR",
+    "segment": "No of Room Laundry (Package/Inclusion)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 41,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B65"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "laundry_performance_indicator_number_of_room_laundry_up_sell",
+    "label": "Number of Room Laundry (Up-sell)",
+    "section": "LAUNDRY PERFORMANCE INDICATOR",
+    "segment": "Number of Room Laundry (Up-sell)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 42,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B66"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "laundry_performance_indicator_total_number_of_room_guest_laundry",
+    "label": "Total Number of Room Guest Laundry",
+    "section": "LAUNDRY PERFORMANCE INDICATOR",
+    "segment": "Total Number of Room Guest Laundry",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 43,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B67"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "laundry_performance_indicator_average_laundry_check_idr",
+    "label": "Average Laundry Check (IDR)",
+    "section": "LAUNDRY PERFORMANCE INDICATOR",
+    "segment": "Average Laundry Check (IDR)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 44,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B68"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "laundry_performance_indicator_laundry_up_sell_to_total_room_occupied",
+    "label": "Laundry Up-sell to Total Room Occupied",
+    "section": "LAUNDRY PERFORMANCE INDICATOR",
+    "segment": "Laundry Up-sell to Total Room Occupied",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 45,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B69"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion",
+    "label": "No of Guest Transport & Tour (Package/Inclusion)",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "No of Guest Transport & Tour (Package/Inclusion)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 46,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B72"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion_by_third_party",
+    "label": "No of Guest Transport & Tour (Package/Inclusion) by Third Party",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "No of Guest Transport & Tour (Package/Inclusion) by Third Party",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 47,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B73"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell",
+    "label": "No of Guest Transport & Tour (Up-sell)",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "No of Guest Transport & Tour (Up-sell)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 48,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B74"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell_by_third_party",
+    "label": "No of Guest Transport & Tour (Up-sell) by Third Party",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "No of Guest Transport & Tour (Up-sell) by Third Party",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 49,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B75"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_total_number_of_guest_tour_and_transport",
+    "label": "Total Number of Guest Tour and Transport",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "Total Number of Guest Tour and Transport",
+    "unit": "NUM",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 50,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B76"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_average_transport_and_tour_check",
+    "label": "Average Transport and Tour Check",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "Average Transport and Tour Check",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 51,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B77"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "tour_and_transport_performance_indicator_tour_and_transport_up_sell_guest_to_total_in_house_guest",
+    "label": "Tour and Transport (Up-sell) guest to Total In House Guest",
+    "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+    "segment": "Tour and Transport (Up-sell) guest to Total In House Guest",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 52,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B78"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_activity_performance_indicator_no_of_guest_activity_package_inclusion",
+    "label": "No of Guest Activity (Package/Inclusion)",
+    "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+    "segment": "No of Guest Activity (Package/Inclusion)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 53,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B81"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_activity_performance_indicator_number_of_guest_activity_up_sell",
+    "label": "Number of Guest Activity (Up-sell)",
+    "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+    "segment": "Number of Guest Activity (Up-sell)",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 54,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B82"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_activity_performance_indicator_total_number_of_guest_activity",
+    "label": "Total Number of Guest Activity",
+    "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+    "segment": "Total Number of Guest Activity",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 55,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B83"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_activity_performance_indicator_average_guest_activity_check",
+    "label": "Average Guest Activity Check",
+    "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+    "segment": "Average Guest Activity Check",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 56,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B84"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "guest_activity_performance_indicator_guest_activity_up_sell_to_total_in_house_guest",
+    "label": "Guest Activity Up-sell to Total In-House Guest",
+    "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+    "segment": "Guest Activity Up-sell to Total In-House Guest",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 57,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B85"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_room",
+    "label": "Room",
+    "section": "REVENUE",
+    "segment": "Room",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 58,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B90"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "REVENUE",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 59,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B91"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_gallery",
+    "label": "Gallery",
+    "section": "REVENUE",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 60,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B92"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "REVENUE",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 61,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B93"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_other_operating_departement_ood",
+    "label": "Other Operating Departement OOD",
+    "section": "REVENUE",
+    "segment": "Other Operating Departement OOD",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 62,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B94"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "revenue_total_revenue",
+    "label": "TOTAL REVENUE",
+    "section": "REVENUE",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 63,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B96"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "cost_of_sales_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "COST OF SALES",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 64,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B99"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "cost_of_sales_gallery",
+    "label": "Gallery",
+    "section": "COST OF SALES",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 65,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B100"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "cost_of_sales_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "COST OF SALES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 66,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B101"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "cost_of_sales_other_operating_departement_ood",
+    "label": "Other Operating Departement OOD",
+    "section": "COST OF SALES",
+    "segment": "Other Operating Departement OOD",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 67,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B102"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "cost_of_sales_total_cost_of_sales",
+    "label": "TOTAL COST OF SALES",
+    "section": "COST OF SALES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 68,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B104"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_room",
+    "label": "Room",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Room",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 69,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B107"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 70,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B108"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_gallery",
+    "label": "Gallery",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 71,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B109"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 72,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B110"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_total_payroll_and_related_expenses",
+    "label": "TOTAL PAYROLL & RELATED EXPENSES",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 73,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B112"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "provision_for_operating_equipment_room",
+    "label": "Room",
+    "section": "PROVISION FOR OPERATING EQUIPMENT",
+    "segment": "Room",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 74,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B115"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "provision_for_operating_equipment_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "PROVISION FOR OPERATING EQUIPMENT",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 75,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B116"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "provision_for_operating_equipment_gallery",
+    "label": "Gallery",
+    "section": "PROVISION FOR OPERATING EQUIPMENT",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 76,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B117"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "provision_for_operating_equipment_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "PROVISION FOR OPERATING EQUIPMENT",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 77,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B118"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "provision_for_operating_equipment_total_provision",
+    "label": "TOTAL PROVISION",
+    "section": "PROVISION FOR OPERATING EQUIPMENT",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 78,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B119"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_room",
+    "label": "Room",
+    "section": "OTHER EXPENSES",
+    "segment": "Room",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 79,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B122"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "OTHER EXPENSES",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 80,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B123"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_gallery",
+    "label": "Gallery",
+    "section": "OTHER EXPENSES",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 81,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B124"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 82,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B125"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_other_expenses",
+    "label": "TOTAL OTHER EXPENSES",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 83,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B127"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_dept_cost_and_expenses",
+    "label": "TOTAL DEPT.COST & EXPENSES",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 84,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B129"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_room",
+    "label": "Room",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": "Room",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 85,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B132"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_food_and_beverage",
+    "label": "Food & Beverage",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": "Food & Beverage",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 86,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B133"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_gallery",
+    "label": "Gallery",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": "Gallery",
+    "unit": "PCT",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 87,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B134"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_spa_and_wellness",
+    "label": "SPA & Wellness",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 88,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B135"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_other_operating_departement_ood",
+    "label": "Other Operating Departement (OOD)",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": "Other Operating Departement (OOD)",
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": false,
+    "display_order": 89,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B136"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "dept_operating_profit_loss_total_dept_operating_profit_loss",
+    "label": "TOTAL DEPT.OPERATING PROFIT ( LOSS )",
+    "section": "DEPT.OPERATING PROFIT ( LOSS )",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": true,
+    "is_total": true,
+    "display_order": 90,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B138"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_administration_and_general",
+    "label": "Administration & General",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Administration & General",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 91,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B143"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_sales_marketing",
+    "label": "Sales Marketing",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Sales Marketing",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 92,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B144"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_maintenance_and_engineering_pomec",
+    "label": "Maintenance & Engineering (POMEC)",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": "Maintenance & Engineering (POMEC)",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 93,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B145"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "payroll_and_related_expenses_total_payroll_and_related_expenses_2",
+    "label": "TOTAL PAYROLL & RELATED EXPENSES",
+    "section": "PAYROLL & RELATED EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 94,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B147"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_administration_and_general",
+    "label": "Administration & General",
+    "section": "OTHER EXPENSES",
+    "segment": "Administration & General",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 95,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B150"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_sales_marketing",
+    "label": "Sales Marketing",
+    "section": "OTHER EXPENSES",
+    "segment": "Sales Marketing",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 96,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B151"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_maintenance_and_engineering_pomec",
+    "label": "Maintenance & Engineering (POMEC)",
+    "section": "OTHER EXPENSES",
+    "segment": "Maintenance & Engineering (POMEC)",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 97,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B152"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_energy_cost",
+    "label": "Energy Cost",
+    "section": "OTHER EXPENSES",
+    "segment": "Energy Cost",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 98,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B153"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_other_expenses_2",
+    "label": "TOTAL OTHER EXPENSES",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 99,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B155"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_overhead_departement",
+    "label": "TOTAL OVERHEAD DEPARTEMENT",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 100,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B157"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_gross_operating_income",
+    "label": "GROSS OPERATING INCOME",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 101,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B159"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_management_fee",
+    "label": "Management Fee",
+    "section": "OTHER EXPENSES",
+    "segment": "Management Fee",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 102,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B161"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_employee_salary_compensation",
+    "label": "Employee Salary Compensation",
+    "section": "OTHER EXPENSES",
+    "segment": "Employee Salary Compensation",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 103,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B162"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_management_and_employee_insentive",
+    "label": "TOTAL MANAGEMENT & EMPLOYEE INSENTIVE",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 104,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B163"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_ebitda",
+    "label": "TOTAL EBITDA",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 105,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B165"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_tax_and_insurance",
+    "label": "Tax & Insurance",
+    "section": "OTHER EXPENSES",
+    "segment": "Tax & Insurance",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 106,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B168"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_other_provision",
+    "label": "Other Provision",
+    "section": "OTHER EXPENSES",
+    "segment": "Other Provision",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 107,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B169"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_depreciation_and_amortization",
+    "label": "Depreciation & Amortization",
+    "section": "OTHER EXPENSES",
+    "segment": "Depreciation & Amortization",
+    "unit": "PCT",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 108,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B170"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_others_expense",
+    "label": "Others Expense",
+    "section": "OTHER EXPENSES",
+    "segment": "Others Expense",
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": false,
+    "display_order": 109,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B171"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_total_other_expenses_3",
+    "label": "TOTAL OTHER EXPENSES",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 110,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B173"
+    },
+    "_review": true
+  },
+  {
+    "metric_key": "other_expenses_nett_owner_share_profit",
+    "label": "NETT OWNER SHARE PROFIT",
+    "section": "OTHER EXPENSES",
+    "segment": null,
+    "unit": "IDR",
+    "higher_is_better": false,
+    "is_total": true,
+    "display_order": 111,
+    "source": {
+      "sheet": "CONSILIDATION (IDR)",
+      "cell": "CONSILIDATION (IDR)!B175"
+    },
+    "_review": true
+  }
+]
