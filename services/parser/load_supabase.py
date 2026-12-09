@@ -31,13 +31,21 @@ import urllib.error
 
 # canonical catalog key ← (needle, exact?) matched against extracted metric_key
 CANONICAL = [
-    ("occupancy",         "statistic_occupancy",            True),
-    ("adr",               "statistic_average_room_rate",    True),
-    ("revpar",            "statistic_revpar",               True),
-    ("total_revenue",     "total_revenue",                  False),
-    ("gop",               "gross_operating_income",         False),
-    ("ebitda",            "total_ebitda",                   False),
-    ("nett_owner_profit", "nett_owner_share_profit",        False),
+    # headline
+    ("occupancy",          "statistic_occupancy",            True),
+    ("adr",                "statistic_average_room_rate",    True),
+    ("revpar",             "statistic_revpar",               True),
+    ("total_revenue",      "total_revenue",                  False),
+    ("gop",                "gross_operating_income",         False),
+    ("ebitda",             "total_ebitda",                   False),
+    ("nett_owner_profit",  "nett_owner_share_profit",        False),
+    # breakdown (for property detail, report, revenue mix, cost ratios)
+    ("rooms_sold",         "statistic_paying_room",          True),
+    ("revenue_room",       "revenue_room",                   True),
+    ("revenue_fnb",        "revenue_food_and_beverage",      True),
+    ("revenue_spa",        "revenue_spa_and_wellness",       True),
+    ("total_cost_of_sales", "total_cost_of_sales",           False),
+    ("total_payroll_dept", "total_payroll_and_related_expenses", False),
 ]
 
 
@@ -92,8 +100,11 @@ class Supa:
 
     def upsert_budgets(self, rows: list[dict]):
         if rows:
-            self._req("POST", "budgets", rows,
-                      prefer="return=minimal,resolution=merge-duplicates")
+            # name the unique constraint's columns so PostgREST merges instead
+            # of erroring on the existing (hotel_id, period, metric_key, source)
+            self._req("POST",
+                      "budgets?on_conflict=hotel_id,period,metric_key,source",
+                      rows, prefer="return=minimal,resolution=merge-duplicates")
 
 
 def main(argv=None):

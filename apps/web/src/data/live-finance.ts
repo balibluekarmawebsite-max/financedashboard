@@ -1,10 +1,13 @@
 /**
  * Live finance data from Supabase.
  *
- * Only the seven canonical headline metrics are loaded and trusted today
- * (revenue, GOP, owner profit, EBITDA, occupancy, ADR, RevPAR). Year-over-year
- * is DERIVED from our own stored actuals (same month, prior year), never from
- * the spreadsheets' "Last Year" column — which we proved can be stale.
+ * Loads the canonical headline metrics (revenue, GOP, owner profit, EBITDA,
+ * occupancy, ADR, RevPAR) plus a revenue/cost breakdown (rooms sold, room /
+ * F&B / spa revenue, cost of sales, payroll). Ratios like cost % and payroll %
+ * are derived from the summed absolutes so a portfolio figure is a ratio of
+ * sums, never an average of per-hotel ratios. Year-over-year is DERIVED from
+ * our own stored actuals (same month, prior year), never from the spreadsheets'
+ * "Last Year" column — which we proved can be stale.
  */
 import { supabase } from "@/lib/supabase";
 
@@ -17,7 +20,28 @@ export interface LiveHotel {
   rooms: number | null;
 }
 
-/** The seven metrics we load live. Keys match the dashboard's field names. */
+export type Confidence = "HIGH" | "REVIEW" | "LOW";
+
+/** One ingested monthly P&L submission, newest first. */
+export interface LiveUpload {
+  hotel: HotelCode;
+  hotelName: string;
+  period: string; // ISO 'YYYY-MM-01'
+  periodLabel: string; // e.g. "November 2026"
+  file: string;
+  metrics: number;
+  quality: number; // 0–100
+  confidence: Confidence;
+  status: string;
+  version: number;
+  date: string; // ISO date of ingest
+}
+
+/**
+ * Metrics loaded live. Keys match the dashboard's field names. Every field here
+ * is additive across hotels (money totals or counts); rate fields are averaged.
+ * Ratios (cost %, payroll %) are NOT stored — derive them from these absolutes.
+ */
 export interface LiveMetrics {
   revenue: number;
   gop: number;
@@ -26,6 +50,13 @@ export interface LiveMetrics {
   occupancy: number;
   adr: number;
   revpar: number;
+  // revenue + cost breakdown
+  roomsSold: number;
+  roomRevenue: number;
+  fnbRevenue: number;
+  spaRevenue: number;
+  costOfSales: number;
+  payroll: number;
 }
 
 export type LiveField = keyof LiveMetrics;
@@ -39,7 +70,25 @@ const KEY_MAP: Record<string, LiveField> = {
   occupancy: "occupancy",
   adr: "adr",
   revpar: "revpar",
+  rooms_sold: "roomsSold",
+  revenue_room: "roomRevenue",
+  revenue_fnb: "fnbRevenue",
+  revenue_spa: "spaRevenue",
+  total_cost_of_sales: "costOfSales",
+  total_payroll_dept: "payroll",
 };
+
+/** Cost of sales as a share of revenue (0–1), from summed absolutes. */
+export function costPct(m: Partial<LiveMetrics>): number | null {
+  if (!m.revenue || m.costOfSales == null) return null;
+  return m.costOfSales / m.revenue;
+}
+
+/** Payroll as a share of revenue (0–1), from summed absolutes. */
+export function payrollPct(m: Partial<LiveMetrics>): number | null {
+  if (!m.revenue || m.payroll == null) return null;
+  return m.payroll / m.revenue;
+}
 
 export interface TrendPoint {
   month: string;
@@ -58,6 +107,7 @@ export interface LiveScope {
 
 export interface LiveData {
   hotels: LiveHotel[];
+  uploads: LiveUpload[]; // every ingested submission, newest first
   periods: string[]; // ISO 'YYYY-MM-01', ascending
   months: string[]; // short labels aligned to the 13-month window
   windowPeriods: string[]; // last 13 ISO periods
@@ -68,7 +118,10 @@ export interface LiveData {
 
 type Store = Record<string, Record<string, Partial<LiveMetrics>>>; // code → period → field → value
 
-const EMPTY: LiveMetrics = { revenue: 0, gop: 0, ownerProfit: 0, ebitda: 0, occupancy: 0, adr: 0, revpar: 0 };
+const EMPTY: LiveMetrics = {
+  revenue: 0, gop: 0, ownerProfit: 0, ebitda: 0, occupancy: 0, adr: 0, revpar: 0,
+  roomsSold: 0, roomRevenue: 0, fnbRevenue: 0, spaRevenue: 0, costOfSales: 0, payroll: 0,
+};
 const RATE_FIELDS: LiveField[] = ["occupancy", "adr", "revpar"]; // averaged across hotels, not summed
 
 function monthLabel(iso: string): string {
@@ -91,20 +144,43 @@ function priorYear(iso: string): string {
 export async function fetchLiveData(): Promise<LiveData | null> {
   if (!supabase) return null;
 
-  const [hotelsRes, metricsRes, budgetsRes] = await Promise.all([
+  const [hotelsRes, metricsRes, budgetsRes, uploadsRes] = await Promise.all([
     supabase.from("hotels").select("id,code,name,location,rooms").order("code"),
     supabase.from("metrics").select("hotel_id,period,metric_key,value"),
     supabase.from("budgets").select("hotel_id,period,metric_key,value"),
+    supabase
+      .from("uploads")
+      .select("hotel_id,period,source_filename,status,quality_score,confidence,metric_count,version,created_at")
+      .order("period", { ascending: false }),
   ]);
   if (hotelsRes.error) throw hotelsRes.error;
   if (metricsRes.error) throw metricsRes.error;
   if (budgetsRes.error) throw budgetsRes.error;
+  if (uploadsRes.error) throw uploadsRes.error;
 
   const idToCode: Record<string, HotelCode> = {};
+  const idToName: Record<string, string> = {};
   const hotels: LiveHotel[] = (hotelsRes.data ?? []).map((h: any) => {
     idToCode[h.id] = h.code;
+    idToName[h.id] = h.name;
     return { code: h.code, name: h.name, location: h.location ?? "", rooms: h.rooms };
   });
+
+  const uploads: LiveUpload[] = (uploadsRes.data ?? [])
+    .filter((u: any) => idToCode[u.hotel_id])
+    .map((u: any) => ({
+      hotel: idToCode[u.hotel_id]!,
+      hotelName: idToName[u.hotel_id] ?? idToCode[u.hotel_id]!,
+      period: u.period,
+      periodLabel: fullMonth(u.period),
+      file: u.source_filename ?? "",
+      metrics: u.metric_count ?? 0,
+      quality: Math.round(Number(u.quality_score ?? 0)),
+      confidence: (u.confidence as Confidence) ?? "REVIEW",
+      status: u.status ?? "final",
+      version: u.version ?? 1,
+      date: (u.created_at ?? "").slice(0, 10),
+    }));
 
   const actual: Store = {};
   const budget: Store = {};
@@ -173,6 +249,7 @@ export async function fetchLiveData(): Promise<LiveData | null> {
 
   return {
     hotels,
+    uploads,
     periods,
     months,
     windowPeriods,

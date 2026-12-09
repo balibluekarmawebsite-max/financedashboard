@@ -2,8 +2,9 @@ import { Fragment } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileSpreadsheet, Pin } from "lucide-react";
 import { toast } from "sonner";
-import { hotels, latest, portfolio, currentPeriod, type MetricKey } from "@/data/finance";
 import { idr, pct, num, signedPct, variance } from "@/lib/finance-format";
+import { useFinance } from "@/components/fin/finance-data";
+import { costPct, payrollPct, type LiveMetrics } from "@/data/live-finance";
 import { PageHeader } from "@/components/fin/panel";
 import { StatusIcon, statusText } from "@/components/fin/status";
 import { Button } from "@/components/ui/button";
@@ -13,32 +14,62 @@ export const Route = createFileRoute("/report")({
   component: Report,
 });
 
-type Row = { key: MetricKey; label: string; fmt: (v: number) => string; hib?: boolean };
+type M = Partial<LiveMetrics>;
+type Row = { label: string; fmt: (v: number) => string; hib?: boolean; get: (m: M) => number | null };
+const field = (k: keyof LiveMetrics) => (m: M) => (m[k] ?? null) as number | null;
+
 const sections: { n: string; title: string; rows: Row[] }[] = [
-  { n: "02", title: "Rooms", rows: [{ key: "roomsSold", label: "Rooms sold", fmt: num }, { key: "occupancy", label: "Occupancy", fmt: (v) => pct(v) }, { key: "adr", label: "ADR (gross)", fmt: idr }, { key: "revpar", label: "RevPAR", fmt: idr }] },
-  { n: "03", title: "Revenue", rows: [{ key: "revenue", label: "Total revenue", fmt: idr }, { key: "roomRevenue", label: "Room revenue", fmt: idr }, { key: "fnbRevenue", label: "F&B revenue", fmt: idr }, { key: "spaRevenue", label: "Spa revenue", fmt: idr }] },
-  { n: "04", title: "F&B & Spa Operations", rows: [{ key: "covers", label: "F&B covers", fmt: num }, { key: "spaCapture", label: "Spa capture rate", fmt: (v) => pct(v) }] },
-  { n: "06", title: "Cost Management", rows: [{ key: "costOfSales", label: "Cost of sales", fmt: (v) => pct(v), hib: false }, { key: "payrollPct", label: "Payroll %", fmt: (v) => pct(v), hib: false }] },
-  { n: "07", title: "Profitability", rows: [{ key: "gop", label: "GOP", fmt: idr }, { key: "ebitda", label: "EBITDA", fmt: idr }, { key: "ownerProfit", label: "Owner profit", fmt: idr }] },
+  { n: "02", title: "Rooms", rows: [
+    { label: "Rooms sold", fmt: num, get: field("roomsSold") },
+    { label: "Occupancy", fmt: (v) => pct(v), get: field("occupancy") },
+    { label: "ADR (gross)", fmt: idr, get: field("adr") },
+    { label: "RevPAR", fmt: idr, get: field("revpar") },
+  ] },
+  { n: "03", title: "Revenue", rows: [
+    { label: "Total revenue", fmt: idr, get: field("revenue") },
+    { label: "Room revenue", fmt: idr, get: field("roomRevenue") },
+    { label: "F&B revenue", fmt: idr, get: field("fnbRevenue") },
+    { label: "Spa revenue", fmt: idr, get: field("spaRevenue") },
+  ] },
+  { n: "04", title: "Cost Management", rows: [
+    { label: "Cost of sales %", fmt: (v) => pct(v), hib: false, get: costPct },
+    { label: "Payroll %", fmt: (v) => pct(v), hib: false, get: payrollPct },
+  ] },
+  { n: "05", title: "Profitability", rows: [
+    { label: "GOP", fmt: idr, get: field("gop") },
+    { label: "EBITDA", fmt: idr, get: field("ebitda") },
+    { label: "Owner profit", fmt: idr, get: field("ownerProfit") },
+  ] },
 ];
 
+const show = (r: Row, m: M) => { const v = r.get(m); return v == null ? "—" : r.fmt(v); };
+
 function Report() {
-  const p = portfolio();
+  const fin = useFinance();
+  const p = fin.scope("ALL");
+  const port = { actual: p.actual, budget: p.budget, lastYear: p.lastYear };
+
+  // Data-driven headline: the portfolio ADR gap vs budget — the dataset's core pattern.
+  const adrV = variance(port.actual.adr ?? 0, port.budget.adr ?? port.actual.adr ?? 0);
+  const occV = variance(port.actual.occupancy ?? 0, port.budget.occupancy ?? port.actual.occupancy ?? 0);
+
   const exportIt = (k: string) => toast(`${k} export will be available once the report service is connected.`);
   return (
     <>
-      <PageHeader eyebrow={`Performance Report · ${currentPeriod}`} title="Monthly performance" subtitle="Each metric compared to BP 2027 budget and last year, with a portfolio total."
+      <PageHeader eyebrow={`Performance Report · ${fin.currentPeriod}`} title="Monthly performance" subtitle="Each metric compared to budget and last year, with a portfolio total."
         action={<div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => exportIt("Excel")}><FileSpreadsheet className="h-4 w-4" />Excel</Button><Button size="sm" onClick={() => exportIt("PDF")}><Download className="h-4 w-4" />PDF</Button></div>} />
 
       <aside className="fade-up mb-10 rounded-xl border border-gold/40 bg-gold-soft/40 p-5">
-        <p className="eyebrow mb-2 flex items-center gap-1.5 text-gold"><Pin className="h-3 w-3" />Manager's note · pinned</p>
-        <p className="font-serif text-xl leading-snug">"BKDU F&amp;B cost spike reflects the one-off wedding season stock-up; expect normalisation in December. BKV OTA mix is being shifted to direct through the new booking engine."</p>
-        <p className="mt-2 text-xs text-muted-foreground">— Putu Agnes Andika, 05 Dec 2026</p>
+        <p className="eyebrow mb-2 flex items-center gap-1.5 text-gold"><Pin className="h-3 w-3" />Headline</p>
+        <p className="font-serif text-xl leading-snug">Average daily rate is running {signedPct(adrV.delta)} against plan while occupancy holds ({signedPct(occV.delta)}). The gap between a held occupancy and an under-plan rate is the portfolio's main profit lever this period.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Derived from live actuals · {fin.currentPeriod}</p>
       </aside>
 
       <article className="mx-auto max-w-5xl space-y-14">
         {sections.map((sec) => {
-          const ranked = sec.rows.map((r) => ({ r, v: variance(p.actual[r.key], p.budget[r.key], r.hib ?? true) })).sort((a, b) => (b.v.status === "ahead" ? 1 : 0) - (a.v.status === "ahead" ? 1 : 0) || b.v.delta - a.v.delta);
+          const ranked = sec.rows
+            .map((r) => ({ r, v: variance(r.get(port.actual) ?? 0, r.get(port.budget) ?? r.get(port.actual) ?? 0, r.hib ?? true) }))
+            .sort((a, b) => (b.v.status === "ahead" ? 1 : 0) - (a.v.status === "ahead" ? 1 : 0) || b.v.delta - a.v.delta);
           const beat = ranked[0]!, gap = ranked[ranked.length - 1]!;
           return (
             <section key={sec.n} className="fade-up">
@@ -60,27 +91,30 @@ function Report() {
                   </thead>
                   <tbody>
                     {sec.rows.map((r) => (
-                      <Fragment key={r.key}>
-                        {hotels.map((h, i) => {
-                          const l = latest(h.code); const v = variance(l.actual[r.key], l.budget[r.key], r.hib ?? true);
+                      <Fragment key={r.label}>
+                        {fin.hotels.map((h, i) => {
+                          const l = fin.scope(h.code);
+                          const av = r.get(l.actual);
+                          const bv = r.get(l.budget);
+                          const v = variance(av ?? 0, bv ?? av ?? 0, r.hib ?? true);
                           return (
-                            <tr key={r.key + h.code} className="border-t">
+                            <tr key={r.label + h.code} className="border-t">
                               <td className="px-4 py-2.5 font-medium">{i === 0 ? r.label : ""}</td>
                               <td className="px-4 py-2.5 text-muted-foreground">{h.code}</td>
-                              <td className="px-4 py-2.5 text-right">{r.fmt(l.actual[r.key])}</td>
-                              <td className="px-4 py-2.5 text-right text-muted-foreground">{r.fmt(l.budget[r.key])}</td>
-                              <td className={cn("px-4 py-2.5 text-right font-medium", statusText[v.status])}><span className="inline-flex items-center gap-1"><StatusIcon status={v.status} />{signedPct(v.delta)}</span></td>
-                              <td className="px-4 py-2.5 text-right text-muted-foreground">{r.fmt(l.lastYear[r.key])}</td>
+                              <td className="px-4 py-2.5 text-right">{show(r, l.actual)}</td>
+                              <td className="px-4 py-2.5 text-right text-muted-foreground">{show(r, l.budget)}</td>
+                              <td className={cn("px-4 py-2.5 text-right font-medium", statusText[v.status])}><span className="inline-flex items-center gap-1"><StatusIcon status={v.status} />{bv == null ? "—" : signedPct(v.delta)}</span></td>
+                              <td className="px-4 py-2.5 text-right text-muted-foreground">{show(r, l.lastYear)}</td>
                             </tr>
                           );
                         })}
-                        <tr key={r.key + "p"} className="border-t bg-muted/60 font-medium">
+                        <tr key={r.label + "p"} className="border-t bg-muted/60 font-medium">
                           <td className="px-4 py-2.5" />
                           <td className="px-4 py-2.5 font-serif text-base">Portfolio</td>
-                          <td className="px-4 py-2.5 text-right">{r.fmt(p.actual[r.key])}</td>
-                          <td className="px-4 py-2.5 text-right">{r.fmt(p.budget[r.key])}</td>
-                          <td className={cn("px-4 py-2.5 text-right", statusText[variance(p.actual[r.key], p.budget[r.key], r.hib ?? true).status])}>{signedPct(variance(p.actual[r.key], p.budget[r.key], r.hib ?? true).delta)}</td>
-                          <td className="px-4 py-2.5 text-right">{r.fmt(p.lastYear[r.key])}</td>
+                          <td className="px-4 py-2.5 text-right">{show(r, port.actual)}</td>
+                          <td className="px-4 py-2.5 text-right">{show(r, port.budget)}</td>
+                          <td className={cn("px-4 py-2.5 text-right", statusText[variance(r.get(port.actual) ?? 0, r.get(port.budget) ?? r.get(port.actual) ?? 0, r.hib ?? true).status])}>{r.get(port.budget) == null ? "—" : signedPct(variance(r.get(port.actual) ?? 0, r.get(port.budget) ?? 0, r.hib ?? true).delta)}</td>
+                          <td className="px-4 py-2.5 text-right">{show(r, port.lastYear)}</td>
                         </tr>
                       </Fragment>
                     ))}
@@ -95,8 +129,8 @@ function Report() {
           );
         })}
         <section className="rounded-xl border bg-card p-6">
-          <div className="mb-3 flex items-baseline gap-4"><span className="font-serif text-3xl text-gold">08</span><h2 className="text-3xl font-medium">Scoring methodology</h2></div>
-          <p className="text-sm text-muted-foreground">Each property is graded A–F on four weighted dimensions from vs-budget and vs-last-year performance: Revenue 30%, Profit 35%, Operations 20%, Efficiency 15%. The weighted composite gives the score used for ranking.</p>
+          <div className="mb-3 flex items-baseline gap-4"><span className="font-serif text-3xl text-gold">06</span><h2 className="text-3xl font-medium">How to read this</h2></div>
+          <p className="text-sm text-muted-foreground">Every figure is an actual from the ingested monthly P&L. "vs Budget" compares it to the stored budget for the same month; "Last year" is this property's own actual for the same month a year earlier — never the spreadsheet's "Last Year" column, which can be stale. A dash means the figure was not present in that month's file.</p>
         </section>
       </article>
     </>
