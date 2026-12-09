@@ -7,10 +7,14 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 
+import { Loader2 } from "lucide-react";
+
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/fin/app-sidebar";
 import { TopBar } from "@/components/fin/top-bar";
 import { DashboardProvider } from "@/components/fin/dashboard-context";
+import { AuthProvider, useAuth } from "@/components/fin/auth-context";
+import { LoginScreen } from "@/components/fin/login-screen";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -76,25 +80,46 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+function AppShell() {
+  return (
+    <DashboardProvider>
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full">
+          <AppSidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar />
+            <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 md:px-8 md:py-10">
+              <Outlet />
+            </main>
+          </div>
+        </div>
+      </SidebarProvider>
+      <Toaster />
+    </DashboardProvider>
+  );
+}
+
+/** Gate: wait for the session check, then show login or the app. */
+function Gate() {
+  const { loading, authed } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+  return authed ? <AppShell /> : <LoginScreen />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DashboardProvider>
-        <SidebarProvider>
-          <div className="flex min-h-screen w-full">
-            <AppSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <TopBar />
-              <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 md:px-8 md:py-10">
-                <Outlet />
-              </main>
-            </div>
-          </div>
-        </SidebarProvider>
-        <Toaster />
-      </DashboardProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

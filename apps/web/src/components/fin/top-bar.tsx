@@ -1,13 +1,15 @@
-import { Moon, Sun } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { hotels, currentPeriod, type HotelCode } from "@/data/finance";
 import { useDashboard, type PeriodMode } from "./dashboard-context";
+import { useAuth } from "./auth-context";
 
 export function TopBar() {
   const d = useDashboard();
+  const { email, demo, signOut } = useAuth();
   return (
     <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-8">
@@ -41,6 +43,14 @@ export function TopBar() {
           <Button variant="outline" size="icon" className="h-9 w-9 bg-card" onClick={() => d.setDark(!d.dark)} aria-label="Toggle dark mode">
             {d.dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
+          {!demo && (
+            <div className="flex items-center gap-2">
+              {email && <span className="hidden max-w-[160px] truncate text-xs text-muted-foreground lg:inline">{email}</span>}
+              <Button variant="outline" size="icon" className="h-9 w-9 bg-card" onClick={() => signOut()} aria-label="Sign out" title="Sign out">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </header>
