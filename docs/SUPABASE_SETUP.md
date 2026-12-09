@@ -27,19 +27,23 @@ After each runs you should see "Success". Verify in **Table Editor**: `hotels` h
 
 ## 3. Give me two public values (safe to share here)
 
-**Settings → API** (or **Project Settings → Data API / API Keys**):
+> **Note — Supabase renamed its keys (2025+).** The old names map like this:
+> *anon public* → **Publishable key** (`sb_publishable_…`); *service_role* → **Secret key**
+> (`sb_secret_…`). The newer `sb_publishable_` / `sb_secret_` keys are the ones to use.
 
-- **Project URL** — e.g. `https://abcdxyz.supabase.co`
-- **anon public** key — the long key labelled *anon* / *public*
+- **Project URL** — **Settings → Data API** (top of the page), or the green **Connect** button.
+  Looks like `https://xxxxxxxxxxxx.supabase.co`.
+- **Publishable key** — **Settings → API Keys** → under *Publishable key*, the `default` row
+  (`sb_publishable_…`). Supabase states these are safe to share publicly.
 
 These two are **designed to be public** (they ship in the browser and are guarded by
 Row-Level Security). Paste them in chat and I'll wire the frontend to your live database.
 
-## 4. The service-role key — I'll request it securely
+## 4. The Secret key — I'll request it securely
 
-The parser writes data with the **service_role** key, which is **secret** (bypasses RLS).
-**Do not paste it in chat.** When I wire the parser to Supabase, I'll open a secure
-credential form for it. For now, just keep it handy in **Settings → API**.
+The parser writes data with the **Secret key** (`sb_secret_…`, formerly service_role), which
+**bypasses RLS**. **Do not paste it in chat.** When I wire the parser to Supabase, I'll open a
+secure credential form for it. For now, just keep it where it is (**Settings → API Keys**).
 
 ## 5. (Later) Keep-alive
 
