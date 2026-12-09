@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-import openpyxl
+from openpyxl.utils.cell import coordinate_to_tuple
 
 from bkfin_parser.detect import detect_hotel, detect_period
 from bkfin_parser.extract import (
@@ -18,28 +18,28 @@ from bkfin_parser.extract import (
     metric_to_dict, CONSOLIDATION_SHEET,
 )
 from bkfin_parser.catalog import build_draft_catalog
+from bkfin_parser.workbook import load_rows, find_consolidation_sheet
 
 
 def gather_detect_texts(path: str) -> list[str]:
+    """Pull header cells that name the hotel and accounting period.
+
+    Format-agnostic (works for .xls and .xlsx) via workbook.load_rows.
+    """
     texts: list[str] = []
-    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-    try:
-        for sheet, cells in [(CONSOLIDATION_SHEET, ["B2", "B3"]),
-                             ("3 month Forecast", ["B3"]),
-                             ("Cash Flow ", ["A1", "A2"])]:
-            if sheet in wb.sheetnames:
-                ws = wb[sheet]
-                # read_only: pull the first ~5 rows into a grid for cell access
-                grid = [[c.value for c in row] for row in ws.iter_rows(max_row=5)]
-                from openpyxl.utils.cell import coordinate_to_tuple
-                for addr in cells:
-                    r, c = coordinate_to_tuple(addr)
-                    if r <= len(grid) and c <= len(grid[r - 1]):
-                        v = grid[r - 1][c - 1]
-                        if v:
-                            texts.append(str(v))
-    finally:
-        wb.close()
+    consol = find_consolidation_sheet(path) or CONSOLIDATION_SHEET
+    for sheet, cells in [(consol, ["B2", "B3"]),
+                         ("3 month Forecast", ["B3"]),
+                         ("Cash Flow ", ["A1", "A2"])]:
+        grid = load_rows(path, sheet)[:5]
+        if not grid:
+            continue
+        for addr in cells:
+            r, c = coordinate_to_tuple(addr)
+            if r <= len(grid) and c <= len(grid[r - 1]):
+                v = grid[r - 1][c - 1]
+                if v:
+                    texts.append(str(v))
     return texts
 
 

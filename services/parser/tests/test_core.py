@@ -66,6 +66,21 @@ class TestDetect(unittest.TestCase):
         self.assertEqual(detect_period(["Accounting Period: SEPTEMBER 2026"]), date(2026, 9, 1))
         self.assertEqual(detect_period(["2026-09 close"]), date(2026, 9, 1))
 
+    def test_period_cell_beats_lying_filename(self):
+        # Real case: a copied workbook named for the wrong month, plus a forecast
+        # sheet naming a future month. The "Accounting Period" cell must win.
+        texts = ["Accounting Period: MAY 2025", "Forecast: JUNE 2025 JULY 2025"]
+        fname = "05. BKDS - PNL on April 2025 - Copy.xls"
+        self.assertEqual(detect_period(texts, fname), date(2025, 5, 1))
+
+    def test_period_future_forecast_ignored(self):
+        texts = ["Accounting Period: NOVEMBER 2026", "3 month forecast FEBRUARY 2027"]
+        self.assertEqual(detect_period(texts, "11. BKDU Nov 2026.xlsx"), date(2026, 11, 1))
+
+    def test_hotel_villas_aliases(self):
+        self.assertEqual(detect_hotel([], "07. BKDV - PNL on July 2026.xls"), "BKV")
+        self.assertEqual(detect_hotel([], "BK VILLAGE/11 - PNL.xlsx"), "BKV")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, asdict
 
-import openpyxl
 from openpyxl.utils import get_column_letter
 
 from .grid import Grid, detect_grid, coerce_number, norm_text, slugify
+from .workbook import load_rows, find_consolidation_sheet
 
 CONSOLIDATION_SHEET = "CONSILIDATION (IDR)"   # note the house spelling
 MONTHLY_BASES = ["actual", "budget", "variance", "last_month", "last_year"]
@@ -23,14 +23,6 @@ class Metric:
     source_sheet: str = ""
     source_cell: str = ""
     is_total: bool = False
-
-
-def load_rows(path: str, sheet: str) -> list[list]:
-    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-    ws = wb[sheet]
-    rows = [[c.value for c in row] for row in ws.iter_rows()]
-    wb.close()
-    return rows
 
 
 def _cell(col_idx: int, row_idx: int) -> str:
@@ -90,11 +82,12 @@ def walk_section_metrics(rows: list[list], grid: Grid, sheet: str) -> list[Metri
 
 
 def extract_consolidation(path: str) -> list[Metric]:
-    rows = load_rows(path, CONSOLIDATION_SHEET)
+    sheet = find_consolidation_sheet(path) or CONSOLIDATION_SHEET
+    rows = load_rows(path, sheet)
     grid = detect_grid(rows)
     if grid is None:
-        raise ValueError(f"Could not detect header grid in {CONSOLIDATION_SHEET!r}")
-    return walk_section_metrics(rows, grid, CONSOLIDATION_SHEET)
+        raise ValueError(f"Could not detect header grid in {sheet!r}")
+    return walk_section_metrics(rows, grid, sheet)
 
 
 # ── Balance sheet (curated headline lines; two-sided layout) ──────────────────
