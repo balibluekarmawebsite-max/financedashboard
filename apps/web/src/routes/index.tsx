@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertTriangle, ArrowRight, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceArea } from "recharts";
-import { hotels, latest, scope, currentPeriod, type MetricKey } from "@/data/finance";
+import { AlertTriangle, ArrowRight, Database, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { idr, pct, signedPct, variance } from "@/lib/finance-format";
 import { useDashboard } from "@/components/fin/dashboard-context";
+import { useFinance, type LiveField } from "@/components/fin/finance-data";
 import { KpiCard, type Kpi } from "@/components/fin/kpi-card";
 import { Drilldown, type DrillTarget } from "@/components/fin/drilldown";
 import { Panel, PageHeader } from "@/components/fin/panel";
-import { ConfidenceBadge, StatusIcon, StatusPill, statusBg, statusText } from "@/components/fin/status";
+import { StatusIcon, StatusPill, statusBg, statusText } from "@/components/fin/status";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -19,69 +19,117 @@ const tooltipStyle = { background: "var(--popover)", border: "1px solid var(--bo
 
 function Portfolio() {
   const { property, analyst } = useDashboard();
-  const s = scope(property);
+  const fin = useFinance();
+  const s = fin.scope(property);
   const [drill, setDrill] = useState<DrillTarget | null>(null);
 
-  const mk = (id: MetricKey, label: string, fmt: (v: number) => string, higherIsBetter = true): Kpi & { fmt: (v: number) => string } => {
+  const num = (f: LiveField) => s.actual[f] ?? 0;
+  const bud = (f: LiveField) => s.budget[f] ?? num(f);
+  const ly = (f: LiveField) => s.lastYear[f] ?? num(f);
+
+  const mk = (id: LiveField, label: string, fmt: (v: number) => string, higherIsBetter = true): Kpi & { fmt: (v: number) => string } => {
     const t = s.trend(id);
-    return { id, label, value: fmt(s.actual[id]), actual: s.actual[id], budget: s.budget[id], lastYear: s.lastYear[id], trend: t.map((r) => r.actual), higherIsBetter, fmt };
+    return { id, label, value: fmt(num(id)), actual: num(id), budget: bud(id), lastYear: ly(id), trend: t.map((r) => r.actual ?? 0), higherIsBetter, fmt };
   };
   const kpis = [
     mk("revenue", "Total Revenue", idr),
     mk("gop", "Gross Operating Profit", idr),
+    mk("ownerProfit", "Nett Owner Profit", idr),
     mk("occupancy", "Avg Occupancy", (v) => pct(v)),
     mk("adr", "Average Daily Rate", idr),
-    mk("revpar", "RevPAR", idr),
-    mk("payrollPct", "Payroll Cost", (v) => pct(v), false),
+    mk("ebitda", "EBITDA", idr),
   ];
   const open = (k: Kpi & { fmt: (v: number) => string }) =>
-    setDrill({ kpi: k, budgetTrend: s.trend(k.id as MetricKey).map((r) => r.budget), format: k.fmt });
+    setDrill({ kpi: k, budgetTrend: s.trend(k.id as LiveField).map((r) => r.budget ?? 0), format: k.fmt });
 
-  const op = variance(s.actual.ownerProfit, s.budget.ownerProfit);
-  const worst = hotels.map((h) => ({ h, v: variance(latest(h.code).actual.ownerProfit, latest(h.code).budget.ownerProfit) })).sort((a, b) => a.v.delta - b.v.delta);
-  const best = worst[worst.length - 1]!;
-  const low = worst[0]!;
+  const op = variance(num("ownerProfit"), bud("ownerProfit"));
+  const opLy = variance(num("ownerProfit"), ly("ownerProfit"));
 
-  // Variance bridge: budget owner profit → actual owner profit
-  const revImpact = (s.actual.revenue - s.budget.revenue) * 0.42;
-  const costImpact = s.actual.ownerProfit - s.budget.ownerProfit - revImpact;
-  const fnbShare = costImpact * 0.6;
+  // Per-hotel real variances (drives exceptions, drivers, trust, rate panel).
+  const per = fin.hotels.map((h) => {
+    const sc = fin.scope(h.code);
+    const opV = variance(sc.actual.ownerProfit ?? 0, sc.budget.ownerProfit ?? sc.actual.ownerProfit ?? 0);
+    const lyV = sc.lastYear.ownerProfit != null ? variance(sc.actual.ownerProfit ?? 0, sc.lastYear.ownerProfit) : null;
+    const adrV = variance(sc.actual.adr ?? 0, sc.budget.adr ?? sc.actual.adr ?? 0);
+    const occV = variance(sc.actual.occupancy ?? 0, sc.budget.occupancy ?? sc.actual.occupancy ?? 0);
+    return { h, sc, opV, lyV, adrV, occV };
+  });
+  const ranked = [...per].sort((a, b) => a.opV.delta - b.opV.delta);
+  const low = ranked[0]!;
+  const best = ranked[ranked.length - 1]!;
+
+  // Real exceptions: the two worst properties by owner-profit vs budget.
+  const exceptions = ranked.slice(0, 2).map((r) => ({
+    t: `${r.h.code} owner profit ${signedPct(r.opV.delta)} vs budget`,
+    d: `ADR ${signedPct(r.adrV.delta)} vs plan${r.lyV ? `, ${signedPct(r.lyV.delta)} YoY` : ""}.`,
+    s: r.opV.status,
+  }));
+  // Portfolio-level rate exception — the dataset's core pattern.
+  const portAdr = variance(num("adr"), bud("adr"));
+  if (portAdr.status !== "ahead") {
+    exceptions.push({
+      t: "Rate (ADR) running under plan across the portfolio",
+      d: `Average daily rate ${signedPct(portAdr.delta)} vs budget while occupancy holds (${signedPct(variance(num("occupancy"), bud("occupancy")).delta)}).`,
+      s: portAdr.status,
+    });
+  }
+
+  // Strongest / weakest dimension by variance vs budget.
+  const dimList: { key: LiveField; label: string }[] = [
+    { key: "occupancy", label: "Occupancy" }, { key: "adr", label: "ADR" },
+    { key: "revpar", label: "RevPAR" }, { key: "revenue", label: "Revenue" }, { key: "gop", label: "GOP" },
+  ];
+  const dimVar = dimList.map((d) => ({ ...d, v: variance(num(d.key), bud(d.key)) })).sort((a, b) => b.v.delta - a.v.delta);
+  const strongest = dimVar[0]!;
+  const weakest = dimVar[dimVar.length - 1]!;
+
+  // Variance bridge: Budget owner profit → revenue effect → cost/other → Actual.
+  const revImpact = num("revenue") - bud("revenue");
+  const residual = num("ownerProfit") - bud("ownerProfit") - revImpact;
   const bridge = [
-    { name: "Budget", base: 0, value: s.budget.ownerProfit, kind: "total" },
-    { name: "Revenue", base: Math.min(s.budget.ownerProfit, s.budget.ownerProfit + revImpact), value: Math.abs(revImpact), kind: revImpact >= 0 ? "up" : "down" },
-    { name: "F&B cost", base: Math.min(s.budget.ownerProfit + revImpact, s.budget.ownerProfit + revImpact + fnbShare), value: Math.abs(fnbShare), kind: fnbShare >= 0 ? "up" : "down" },
-    { name: "Payroll & other", base: Math.min(s.actual.ownerProfit, s.actual.ownerProfit - (costImpact - fnbShare)), value: Math.abs(costImpact - fnbShare), kind: costImpact - fnbShare >= 0 ? "up" : "down" },
-    { name: "Actual", base: 0, value: s.actual.ownerProfit, kind: "total" },
+    { name: "Budget", base: 0, value: bud("ownerProfit"), kind: "total" },
+    { name: "Revenue", base: Math.min(bud("ownerProfit"), bud("ownerProfit") + revImpact), value: Math.abs(revImpact), kind: revImpact >= 0 ? "up" : "down" },
+    { name: "Cost & other", base: Math.min(num("ownerProfit"), num("ownerProfit") - residual), value: Math.abs(residual), kind: residual >= 0 ? "up" : "down" },
+    { name: "Actual", base: 0, value: num("ownerProfit"), kind: "total" },
   ];
   const barColor = (k: string) => (k === "total" ? "var(--primary)" : k === "up" ? "var(--ahead)" : "var(--behind)");
 
   return (
     <>
-      <PageHeader eyebrow={`Portfolio · ${currentPeriod}`} title="Performance at a glance" subtitle="How did we do this month, where are we off plan, and can we trust the numbers." />
+      <PageHeader
+        eyebrow={`Portfolio · ${fin.currentPeriod}`}
+        title="Performance at a glance"
+        subtitle="How did we do this month, where are we off plan, and can we trust the numbers."
+      />
 
       {/* Hero */}
       <section className="fade-up relative mb-8 overflow-hidden rounded-2xl border bg-primary p-8 text-primary-foreground shadow-soft md:p-10">
         <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <p className="eyebrow text-gold">Owner Profit · {property === "ALL" ? "All properties" : property}</p>
-            <p className="mt-3 font-serif text-6xl font-medium leading-none md:text-7xl">{idr(s.actual.ownerProfit)}</p>
+            <p className="mt-3 font-serif text-6xl font-medium leading-none md:text-7xl">{idr(num("ownerProfit"))}</p>
             <p className="mt-5 max-w-xl text-base leading-relaxed opacity-85">
-              {signedPct(op.delta)} against BP 2027 budget and {signedPct(variance(s.actual.ownerProfit, s.lastYear.ownerProfit).delta)} on last year.
-              {" "}{best.h.code} leads the month; {low.h.code} is the main drag, driven by F&amp;B cost of sales.
+              {signedPct(op.delta)} against budget and {signedPct(opLy.delta)} on last year.
+              {" "}{best.h.code} leads the month; {low.h.code} is the main drag.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4 self-end">
             <HeroStat label="vs Budget" value={signedPct(op.delta)} status={op.status} />
-            <HeroStat label="vs Last Year" value={signedPct(variance(s.actual.ownerProfit, s.lastYear.ownerProfit).delta)} status={variance(s.actual.ownerProfit, s.lastYear.ownerProfit).status} />
+            <HeroStat label="vs Last Year" value={signedPct(opLy.delta)} status={opLy.status} />
             <div className="col-span-2 rounded-lg border border-primary-foreground/15 p-4">
               <div className="flex items-center justify-between">
-                <p className="eyebrow text-primary-foreground/60">Data trust</p>
-                <span className="text-xs opacity-80">2 of 3 verified</span>
+                <p className="eyebrow text-primary-foreground/60">Owner profit vs budget</p>
+                <span className="inline-flex items-center gap-1 text-xs opacity-80">
+                  <Database className="h-3 w-3" />{fin.live ? "Live data" : "Sample data"}
+                </span>
               </div>
               <div className="mt-3 flex gap-2">
-                {hotels.map((h) => (
-                  <div key={h.code} className="flex flex-1 items-center justify-between rounded-md bg-primary-foreground/5 px-2 py-1.5 text-xs">
-                    <span>{h.code}</span><ConfidenceBadge c={h.confidence} />
+                {per.map((p) => (
+                  <div key={p.h.code} className="flex flex-1 items-center justify-between rounded-md bg-primary-foreground/5 px-2 py-1.5 text-xs">
+                    <span>{p.h.code}</span>
+                    <span className={cn("inline-flex items-center gap-0.5", p.opV.status === "ahead" ? "text-gold" : "opacity-80")}>
+                      <StatusIcon status={p.opV.status} className="h-3 w-3" />{signedPct(p.opV.delta)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -97,11 +145,7 @@ function Portfolio() {
       <div className="mb-8 grid gap-6 lg:grid-cols-2">
         <Panel eyebrow="Exceptions" title="What needs attention now">
           <ul className="divide-y">
-            {[
-              { t: "BKDU owner profit behind budget", d: "F&B cost of sales at 34% vs 29% plan.", s: "behind" as const },
-              { t: "BKV OTA commission is Critical", d: "27% of room revenue — above the 12–25% benchmark.", s: "behind" as const },
-              { t: "BKDU data under review", d: "2 open audit findings, incl. an F&B subtotal that does not foot.", s: "watch" as const },
-            ].map((x) => (
+            {exceptions.map((x) => (
               <li key={x.t} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 py-3.5">
                 <span className={cn("mt-0.5 grid h-7 w-7 place-items-center rounded-full", statusBg[x.s])}><AlertTriangle className={cn("h-3.5 w-3.5", statusText[x.s])} /></span>
                 <div className="min-w-0"><p className="text-sm font-medium">{x.t}</p><p className="text-xs text-muted-foreground">{x.d}</p></div>
@@ -114,10 +158,10 @@ function Portfolio() {
 
         <Panel eyebrow="Drivers" title="What is driving the month">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Driver icon={<TrendingUp className="h-4 w-4 text-ahead" />} label="Top contributor" title={best.h.name} note={`Owner profit ${signedPct(best.v.delta)} vs budget`} />
-            <Driver icon={<TrendingDown className="h-4 w-4 text-behind" />} label="Bottom contributor" title={low.h.name} note={`Owner profit ${signedPct(low.v.delta)} vs budget`} />
-            <Driver icon={<Sparkles className="h-4 w-4 text-gold" />} label="Strongest dimension" title="Room revenue" note="ADR up across all three properties" />
-            <Driver icon={<AlertTriangle className="h-4 w-4 text-watch" />} label="Weakest dimension" title="Cost of sales" note="F&B food cost above plan" />
+            <Driver icon={<TrendingUp className="h-4 w-4 text-ahead" />} label="Top contributor" title={best.h.name} note={`Owner profit ${signedPct(best.opV.delta)} vs budget`} />
+            <Driver icon={<TrendingDown className="h-4 w-4 text-behind" />} label="Bottom contributor" title={low.h.name} note={`Owner profit ${signedPct(low.opV.delta)} vs budget`} />
+            <Driver icon={<Sparkles className="h-4 w-4 text-gold" />} label="Strongest dimension" title={strongest.label} note={`${signedPct(strongest.v.delta)} vs budget`} />
+            <Driver icon={<AlertTriangle className="h-4 w-4 text-watch" />} label="Weakest dimension" title={weakest.label} note={`${signedPct(weakest.v.delta)} vs budget`} />
           </div>
         </Panel>
       </div>
@@ -139,22 +183,23 @@ function Portfolio() {
           </div>
         </Panel>
 
-        <Panel eyebrow="Distribution cost" title="OTA commission">
-          <p className="mb-4 text-xs text-muted-foreground">Share of room revenue · USALI benchmark 12–25%</p>
+        <Panel eyebrow="Rate strategy" title="ADR vs budget">
+          <p className="mb-4 text-xs text-muted-foreground">Average daily rate, actual against plan — the portfolio's chronic gap.</p>
           <div className="space-y-5">
-            {hotels.map((h) => {
-              const v = latest(h.code).actual.otaPct;
-              const st = v > 0.25 ? "behind" : v > 0.2 ? "watch" : "ahead";
-              const band = st === "behind" ? "Critical" : st === "watch" ? "Elevated" : "Healthy";
+            {per.map((p) => {
+              const a = p.sc.actual.adr ?? 0;
+              const b = p.sc.budget.adr ?? a;
               return (
-                <div key={h.code}>
+                <div key={p.h.code}>
                   <div className="mb-1.5 flex items-center justify-between text-sm">
-                    <span className="font-medium">{h.code}</span>
-                    <span className={cn("inline-flex items-center gap-1 text-xs font-medium", statusText[st])}><StatusIcon status={st} />{pct(v)} · {band}</span>
+                    <span className="font-medium">{p.h.code}</span>
+                    <span className={cn("inline-flex items-center gap-1 text-xs font-medium", statusText[p.adrV.status])}>
+                      <StatusIcon status={p.adrV.status} />{idr(a)} · {signedPct(p.adrV.delta)}
+                    </span>
                   </div>
                   <div className="relative h-2 rounded-full bg-muted">
-                    <div className="absolute inset-y-0 rounded-full bg-gold-soft" style={{ left: "40%", width: "43%" }} />
-                    <div className="absolute -top-1 h-4 w-1 rounded-full bg-primary" style={{ left: `${Math.min(98, (v / 0.3) * 100)}%` }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-gold-soft" style={{ width: `${Math.min(100, (a / (b || 1)) * 100)}%` }} />
+                    <div className="absolute -top-1 h-4 w-0.5 bg-primary" style={{ left: "100%" }} title="Budget" />
                   </div>
                 </div>
               );
@@ -191,22 +236,22 @@ function Driver({ icon, label, title, note }: { icon: React.ReactNode; label: st
   );
 }
 
-const dims: { key: MetricKey; label: string; hib: boolean }[] = [
+const dims: { key: LiveField; label: string; hib: boolean }[] = [
   { key: "occupancy", label: "Occupancy", hib: true },
   { key: "adr", label: "ADR", hib: true },
   { key: "revpar", label: "RevPAR", hib: true },
   { key: "revenue", label: "Revenue", hib: true },
   { key: "gop", label: "GOP", hib: true },
-  { key: "costOfSales", label: "Cost of Sales", hib: false },
-  { key: "payrollPct", label: "Labor", hib: false },
+  { key: "ebitda", label: "EBITDA", hib: true },
 ];
 
 function AnalystSection() {
-  const rows = hotels.map((h) => {
-    const l = latest(h.code);
-    const cells = dims.map((d) => variance(l.actual[d.key], l.budget[d.key], d.hib));
+  const fin = useFinance();
+  const rows = fin.hotels.map((h) => {
+    const sc = fin.scope(h.code);
+    const cells = dims.map((d) => variance(sc.actual[d.key] ?? 0, sc.budget[d.key] ?? sc.actual[d.key] ?? 0, d.hib));
     const score = Math.round(70 + cells.reduce((a, c) => a + (c.status === "ahead" ? 4 : c.status === "watch" ? 0 : -4), 0));
-    return { h, l, cells, score };
+    return { h, sc, cells, score };
   }).sort((a, b) => b.score - a.score);
   return (
     <div className="grid gap-6">
@@ -234,12 +279,12 @@ function AnalystSection() {
         <div className="grid gap-4 md:grid-cols-3">
           {rows.map((r, i) => (
             <Link key={r.h.code} to="/properties" search={{ hotel: r.h.code }} className="rounded-xl border bg-background p-5 transition hover:border-gold/60">
-              <div className="flex items-center justify-between"><span className="font-serif text-4xl text-gold">#{i + 1}</span><ConfidenceBadge c={r.h.confidence} /></div>
+              <div className="flex items-center justify-between"><span className="font-serif text-4xl text-gold">#{i + 1}</span><StatusPill status={variance(r.sc.actual.ownerProfit ?? 0, r.sc.budget.ownerProfit ?? r.sc.actual.ownerProfit ?? 0).status} /></div>
               <p className="mt-2 font-serif text-xl">{r.h.name}</p>
               <p className="text-xs text-muted-foreground">{r.h.location}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
                 <div><p className="eyebrow">Score</p><p className="font-serif text-2xl">{r.score}%</p></div>
-                <div><p className="eyebrow">Owner profit</p><p className="font-serif text-2xl">{idr(r.l.actual.ownerProfit)}</p></div>
+                <div><p className="eyebrow">Owner profit</p><p className="font-serif text-2xl">{idr(r.sc.actual.ownerProfit ?? 0)}</p></div>
               </div>
             </Link>
           ))}
