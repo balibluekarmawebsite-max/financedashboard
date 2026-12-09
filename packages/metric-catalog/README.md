@@ -6,9 +6,15 @@ drives all status colouring centrally).
 
 ## Files
 
-- **`draft_catalog.json`** — auto-generated from the real BKDS Sep-2026 workbook by the
-  parser (`services/parser/cli.py --catalog`). 112 entries. **Draft, pending freeze.**
-- `catalog.json` — the frozen, reviewed catalog (created at the freeze step). Not yet present.
+- **`catalog.json`** — the **frozen v1** catalog (112 metrics). Headline keys canonicalized
+  (`total_revenue`, `gop`, `ebitda`, `nett_owner_profit`, `occupancy`, `adr`, `revpar` …).
+  Each entry has `auto_key` (what the parser computes) + canonical `metric_key` + unit +
+  `higher_is_better`. Regenerate with `python services/parser/freeze_catalog.py`.
+- `draft_catalog.json` — raw auto-generated draft (input to the freeze). Kept for reference.
+
+**Revisable anytime:** it's versioned config. To change it, edit `freeze_catalog.py`
+overrides (or the draft), re-run the freeze, bump `version`, and re-run
+`supabase/seed/0003_metric_catalog.sql`. No UI changes needed.
 
 ## Freeze process (the one review step everything depends on)
 

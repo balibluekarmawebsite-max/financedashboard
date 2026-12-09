@@ -1,0 +1,1128 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-09",
+  "source": "BKDS CONSILIDATION (IDR) — Sep 2026 sample",
+  "note": "Versioned config; revisable via a new version + migration. See packages/metric-catalog/README.md",
+  "metrics": [
+    {
+      "auto_key": "statistic_room_count_total_rooms",
+      "metric_key": "room_count",
+      "label": "Room Count",
+      "section": "Statistics",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 0
+    },
+    {
+      "auto_key": "statistic_available_rooms",
+      "metric_key": "available_rooms",
+      "label": "Available Rooms",
+      "section": "Statistics",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 1
+    },
+    {
+      "auto_key": "statistic_occupancy",
+      "metric_key": "occupancy",
+      "label": "Occupancy",
+      "section": "Statistics",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 2
+    },
+    {
+      "auto_key": "statistic_paying_room",
+      "metric_key": "rooms_sold",
+      "label": "Rooms Sold (Paying)",
+      "section": "Statistics",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 3
+    },
+    {
+      "auto_key": "statistic_occupancy_with_comp",
+      "metric_key": "statistic_occupancy_with_comp",
+      "label": "% Occupancy With Comp",
+      "section": "STATISTIC",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 4
+    },
+    {
+      "auto_key": "statistic_compliment_rooms",
+      "metric_key": "statistic_compliment_rooms",
+      "label": "Compliment Rooms",
+      "section": "STATISTIC",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 5
+    },
+    {
+      "auto_key": "statistic_out_of_order_rooms",
+      "metric_key": "statistic_out_of_order_rooms",
+      "label": "Out Of Order Rooms",
+      "section": "STATISTIC",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 6
+    },
+    {
+      "auto_key": "statistic_house_use",
+      "metric_key": "statistic_house_use",
+      "label": "House use",
+      "section": "STATISTIC",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 7
+    },
+    {
+      "auto_key": "statistic_person_in_house",
+      "metric_key": "statistic_person_in_house",
+      "label": "Person in House",
+      "section": "STATISTIC",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 8
+    },
+    {
+      "auto_key": "statistic_average_room_rate",
+      "metric_key": "adr",
+      "label": "ADR (Average Room Rate)",
+      "section": "Statistics",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 9
+    },
+    {
+      "auto_key": "statistic_revpar",
+      "metric_key": "revpar",
+      "label": "RevPAR",
+      "section": "Statistics",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 10
+    },
+    {
+      "auto_key": "statistic_average_gross_room_rate",
+      "metric_key": "adr_gross",
+      "label": "ADR Gross",
+      "section": "Statistics",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 11
+    },
+    {
+      "auto_key": "sales_performance_indicator_food_and_beverage_sales_coefficient",
+      "metric_key": "sales_performance_indicator_food_and_beverage_sales_coefficient",
+      "label": "Food and Beverage Sales Coefficient",
+      "section": "SALES PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 12
+    },
+    {
+      "auto_key": "sales_performance_indicator_gallery",
+      "metric_key": "sales_performance_indicator_gallery",
+      "label": "Gallery",
+      "section": "SALES PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 13
+    },
+    {
+      "auto_key": "sales_performance_indicator_spa_sales_coefficient",
+      "metric_key": "sales_performance_indicator_spa_sales_coefficient",
+      "label": "Spa Sales Coefficient",
+      "section": "SALES PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 14
+    },
+    {
+      "auto_key": "sales_performance_indicator_minor_operating_department_sales_coefficient",
+      "metric_key": "sales_performance_indicator_minor_operating_department_sales_coefficient",
+      "label": "Minor Operating Department Sales Coefficient",
+      "section": "SALES PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 15
+    },
+    {
+      "auto_key": "sales_performance_indicator_total_sales_coefficient",
+      "metric_key": "sales_performance_indicator_total_sales_coefficient",
+      "label": "TOTAL SALES COEFFICIENT",
+      "section": "SALES PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 16
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_package_breakfast_package",
+      "metric_key": "guest_in_house_food_and_beverage_cover_package_breakfast_package",
+      "label": "Breakfast (Package)",
+      "section": "Guest In-House Food and Beverage Cover (Package)",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 17
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_package_lunch_package",
+      "metric_key": "guest_in_house_food_and_beverage_cover_package_lunch_package",
+      "label": "Lunch (Package)",
+      "section": "Guest In-House Food and Beverage Cover (Package)",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 18
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_package_dinner_package",
+      "metric_key": "guest_in_house_food_and_beverage_cover_package_dinner_package",
+      "label": "Dinner (Package)",
+      "section": "Guest In-House Food and Beverage Cover (Package)",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 19
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_package_total_guest_in_house_package",
+      "metric_key": "guest_in_house_food_and_beverage_cover_package_total_guest_in_house_package",
+      "label": "TOTAL GUEST IN-HOUSE (Package)",
+      "section": "Guest In-House Food and Beverage Cover (Package)",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 20
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_up_sell_breakfast_up_sell",
+      "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_breakfast_up_sell",
+      "label": "Breakfast (Up-sell)",
+      "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 21
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_up_sell_lunch_up_sell",
+      "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_lunch_up_sell",
+      "label": "Lunch (Up-sell)",
+      "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 22
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_up_sell_dinner_up_sell",
+      "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_dinner_up_sell",
+      "label": "Dinner (Up-sell)",
+      "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 23
+    },
+    {
+      "auto_key": "guest_in_house_food_and_beverage_cover_up_sell_total_guest_in_house_up_sell",
+      "metric_key": "guest_in_house_food_and_beverage_cover_up_sell_total_guest_in_house_up_sell",
+      "label": "TOTAL GUEST IN-HOUSE (Up-sell)",
+      "section": "Guest In-House Food and Beverage Cover (Up-sell)",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 24
+    },
+    {
+      "auto_key": "guest_in_house_cover_breakfast",
+      "metric_key": "guest_in_house_cover_breakfast",
+      "label": "Breakfast",
+      "section": "GUEST IN-HOUSE COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 25
+    },
+    {
+      "auto_key": "guest_in_house_cover_lunch",
+      "metric_key": "guest_in_house_cover_lunch",
+      "label": "Lunch",
+      "section": "GUEST IN-HOUSE COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 26
+    },
+    {
+      "auto_key": "guest_in_house_cover_dinner",
+      "metric_key": "guest_in_house_cover_dinner",
+      "label": "Dinner",
+      "section": "GUEST IN-HOUSE COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 27
+    },
+    {
+      "auto_key": "guest_in_house_cover_total_guest_in_house_cover",
+      "metric_key": "guest_in_house_cover_total_guest_in_house_cover",
+      "label": "TOTAL GUEST IN-HOUSE COVER",
+      "section": "GUEST IN-HOUSE COVER",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 28
+    },
+    {
+      "auto_key": "outsider_guest_cover_breakfast_outsider",
+      "metric_key": "outsider_guest_cover_breakfast_outsider",
+      "label": "Breakfast (Outsider)",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 29
+    },
+    {
+      "auto_key": "outsider_guest_cover_lunch_outsider",
+      "metric_key": "outsider_guest_cover_lunch_outsider",
+      "label": "Lunch (Outsider)",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 30
+    },
+    {
+      "auto_key": "outsider_guest_cover_dinner_outsider",
+      "metric_key": "outsider_guest_cover_dinner_outsider",
+      "label": "Dinner (Outsider)",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 31
+    },
+    {
+      "auto_key": "outsider_guest_cover_total_outsider_guest_cover",
+      "metric_key": "outsider_guest_cover_total_outsider_guest_cover",
+      "label": "TOTAL OUTSIDER GUEST COVER",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 32
+    },
+    {
+      "auto_key": "outsider_guest_cover_total_food_and_beverage_guest_cover",
+      "metric_key": "outsider_guest_cover_total_food_and_beverage_guest_cover",
+      "label": "TOTAL FOOD AND BEVERAGE GUEST COVER",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 33
+    },
+    {
+      "auto_key": "outsider_guest_cover_upselling_capture_rate_to_total_in_house_guest",
+      "metric_key": "outsider_guest_cover_upselling_capture_rate_to_total_in_house_guest",
+      "label": "Upselling Capture Rate to Total In-House Guest",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 34
+    },
+    {
+      "auto_key": "outsider_guest_cover_overall_food_and_beverage_average_check_idr",
+      "metric_key": "outsider_guest_cover_overall_food_and_beverage_average_check_idr",
+      "label": "Overall Food and Beverage Average Check (IDR)",
+      "section": "OUTSIDER GUEST COVER",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 35
+    },
+    {
+      "auto_key": "spa_performance_indicator_no_of_guest_spa_treatment_package_inclusion",
+      "metric_key": "spa_performance_indicator_no_of_guest_spa_treatment_package_inclusion",
+      "label": "No of Guest Spa Treatment (Package/Inclusion)",
+      "section": "SPA PERFORMANCE INDICATOR",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 36
+    },
+    {
+      "auto_key": "spa_performance_indicator_number_of_guest_spa_treatment_include_outsider_up_sell",
+      "metric_key": "spa_performance_indicator_number_of_guest_spa_treatment_include_outsider_up_sell",
+      "label": "Number of Guest Spa Treatment Include Outsider (Up-sell)",
+      "section": "SPA PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 37
+    },
+    {
+      "auto_key": "spa_performance_indicator_total_number_of_guest",
+      "metric_key": "spa_performance_indicator_total_number_of_guest",
+      "label": "Total Number of Guest",
+      "section": "SPA PERFORMANCE INDICATOR",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 38
+    },
+    {
+      "auto_key": "spa_performance_indicator_average_spa_check_idr",
+      "metric_key": "spa_performance_indicator_average_spa_check_idr",
+      "label": "Average Spa Check (IDR)",
+      "section": "SPA PERFORMANCE INDICATOR",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 39
+    },
+    {
+      "auto_key": "spa_performance_indicator_guest_capture_rate_up_sell_to_total_in_house_guest",
+      "metric_key": "spa_performance_indicator_guest_capture_rate_up_sell_to_total_in_house_guest",
+      "label": "Guest Capture Rate (Up-sell) to Total In House Guest",
+      "section": "SPA PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 40
+    },
+    {
+      "auto_key": "laundry_performance_indicator_no_of_room_laundry_package_inclusion",
+      "metric_key": "laundry_performance_indicator_no_of_room_laundry_package_inclusion",
+      "label": "No of Room Laundry (Package/Inclusion)",
+      "section": "LAUNDRY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 41
+    },
+    {
+      "auto_key": "laundry_performance_indicator_number_of_room_laundry_up_sell",
+      "metric_key": "laundry_performance_indicator_number_of_room_laundry_up_sell",
+      "label": "Number of Room Laundry (Up-sell)",
+      "section": "LAUNDRY PERFORMANCE INDICATOR",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 42
+    },
+    {
+      "auto_key": "laundry_performance_indicator_total_number_of_room_guest_laundry",
+      "metric_key": "laundry_performance_indicator_total_number_of_room_guest_laundry",
+      "label": "Total Number of Room Guest Laundry",
+      "section": "LAUNDRY PERFORMANCE INDICATOR",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 43
+    },
+    {
+      "auto_key": "laundry_performance_indicator_average_laundry_check_idr",
+      "metric_key": "laundry_performance_indicator_average_laundry_check_idr",
+      "label": "Average Laundry Check (IDR)",
+      "section": "LAUNDRY PERFORMANCE INDICATOR",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 44
+    },
+    {
+      "auto_key": "laundry_performance_indicator_laundry_up_sell_to_total_room_occupied",
+      "metric_key": "laundry_performance_indicator_laundry_up_sell_to_total_room_occupied",
+      "label": "Laundry Up-sell to Total Room Occupied",
+      "section": "LAUNDRY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 45
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion",
+      "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion",
+      "label": "No of Guest Transport & Tour (Package/Inclusion)",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 46
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion_by_third_party",
+      "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_package_inclusion_by_third_party",
+      "label": "No of Guest Transport & Tour (Package/Inclusion) by Third Party",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 47
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell",
+      "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell",
+      "label": "No of Guest Transport & Tour (Up-sell)",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 48
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell_by_third_party",
+      "metric_key": "tour_and_transport_performance_indicator_no_of_guest_transport_and_tour_up_sell_by_third_party",
+      "label": "No of Guest Transport & Tour (Up-sell) by Third Party",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 49
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_total_number_of_guest_tour_and_transport",
+      "metric_key": "tour_and_transport_performance_indicator_total_number_of_guest_tour_and_transport",
+      "label": "Total Number of Guest Tour and Transport",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "NUM",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 50
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_average_transport_and_tour_check",
+      "metric_key": "tour_and_transport_performance_indicator_average_transport_and_tour_check",
+      "label": "Average Transport and Tour Check",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 51
+    },
+    {
+      "auto_key": "tour_and_transport_performance_indicator_tour_and_transport_up_sell_guest_to_total_in_house_guest",
+      "metric_key": "tour_and_transport_performance_indicator_tour_and_transport_up_sell_guest_to_total_in_house_guest",
+      "label": "Tour and Transport (Up-sell) guest to Total In House Guest",
+      "section": "TOUR & TRANSPORT PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 52
+    },
+    {
+      "auto_key": "guest_activity_performance_indicator_no_of_guest_activity_package_inclusion",
+      "metric_key": "guest_activity_performance_indicator_no_of_guest_activity_package_inclusion",
+      "label": "No of Guest Activity (Package/Inclusion)",
+      "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 53
+    },
+    {
+      "auto_key": "guest_activity_performance_indicator_number_of_guest_activity_up_sell",
+      "metric_key": "guest_activity_performance_indicator_number_of_guest_activity_up_sell",
+      "label": "Number of Guest Activity (Up-sell)",
+      "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 54
+    },
+    {
+      "auto_key": "guest_activity_performance_indicator_total_number_of_guest_activity",
+      "metric_key": "guest_activity_performance_indicator_total_number_of_guest_activity",
+      "label": "Total Number of Guest Activity",
+      "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 55
+    },
+    {
+      "auto_key": "guest_activity_performance_indicator_average_guest_activity_check",
+      "metric_key": "guest_activity_performance_indicator_average_guest_activity_check",
+      "label": "Average Guest Activity Check",
+      "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 56
+    },
+    {
+      "auto_key": "guest_activity_performance_indicator_guest_activity_up_sell_to_total_in_house_guest",
+      "metric_key": "guest_activity_performance_indicator_guest_activity_up_sell_to_total_in_house_guest",
+      "label": "Guest Activity Up-sell to Total In-House Guest",
+      "section": "GUEST ACTIVITY PERFORMANCE INDICATOR",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 57
+    },
+    {
+      "auto_key": "revenue_room",
+      "metric_key": "revenue_room",
+      "label": "Room Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 58
+    },
+    {
+      "auto_key": "revenue_food_and_beverage",
+      "metric_key": "revenue_fnb",
+      "label": "F&B Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 59
+    },
+    {
+      "auto_key": "revenue_gallery",
+      "metric_key": "revenue_gallery",
+      "label": "Gallery Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 60
+    },
+    {
+      "auto_key": "revenue_spa_and_wellness",
+      "metric_key": "revenue_spa",
+      "label": "Spa Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 61
+    },
+    {
+      "auto_key": "revenue_other_operating_departement_ood",
+      "metric_key": "revenue_ood",
+      "label": "Other Operated Dept Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 62
+    },
+    {
+      "auto_key": "revenue_total_revenue",
+      "metric_key": "total_revenue",
+      "label": "Total Revenue",
+      "section": "Revenue",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 63
+    },
+    {
+      "auto_key": "cost_of_sales_food_and_beverage",
+      "metric_key": "cost_of_sales_food_and_beverage",
+      "label": "Food & Beverage",
+      "section": "COST OF SALES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 64
+    },
+    {
+      "auto_key": "cost_of_sales_gallery",
+      "metric_key": "cost_of_sales_gallery",
+      "label": "Gallery",
+      "section": "COST OF SALES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 65
+    },
+    {
+      "auto_key": "cost_of_sales_spa_and_wellness",
+      "metric_key": "cost_of_sales_spa_and_wellness",
+      "label": "SPA & Wellness",
+      "section": "COST OF SALES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 66
+    },
+    {
+      "auto_key": "cost_of_sales_other_operating_departement_ood",
+      "metric_key": "cost_of_sales_other_operating_departement_ood",
+      "label": "Other Operating Departement OOD",
+      "section": "COST OF SALES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 67
+    },
+    {
+      "auto_key": "cost_of_sales_total_cost_of_sales",
+      "metric_key": "total_cost_of_sales",
+      "label": "Total Cost of Sales",
+      "section": "Cost of Sales",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 68
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_room",
+      "metric_key": "payroll_and_related_expenses_room",
+      "label": "Room",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 69
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_food_and_beverage",
+      "metric_key": "payroll_and_related_expenses_food_and_beverage",
+      "label": "Food & Beverage",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 70
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_gallery",
+      "metric_key": "payroll_and_related_expenses_gallery",
+      "label": "Gallery",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 71
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_spa_and_wellness",
+      "metric_key": "payroll_and_related_expenses_spa_and_wellness",
+      "label": "SPA & Wellness",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 72
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_total_payroll_and_related_expenses",
+      "metric_key": "total_payroll_dept",
+      "label": "Total Payroll (Departmental)",
+      "section": "Payroll",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 73
+    },
+    {
+      "auto_key": "provision_for_operating_equipment_room",
+      "metric_key": "provision_for_operating_equipment_room",
+      "label": "Room",
+      "section": "PROVISION FOR OPERATING EQUIPMENT",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 74
+    },
+    {
+      "auto_key": "provision_for_operating_equipment_food_and_beverage",
+      "metric_key": "provision_for_operating_equipment_food_and_beverage",
+      "label": "Food & Beverage",
+      "section": "PROVISION FOR OPERATING EQUIPMENT",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 75
+    },
+    {
+      "auto_key": "provision_for_operating_equipment_gallery",
+      "metric_key": "provision_for_operating_equipment_gallery",
+      "label": "Gallery",
+      "section": "PROVISION FOR OPERATING EQUIPMENT",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 76
+    },
+    {
+      "auto_key": "provision_for_operating_equipment_spa_and_wellness",
+      "metric_key": "provision_for_operating_equipment_spa_and_wellness",
+      "label": "SPA & Wellness",
+      "section": "PROVISION FOR OPERATING EQUIPMENT",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 77
+    },
+    {
+      "auto_key": "provision_for_operating_equipment_total_provision",
+      "metric_key": "provision_for_operating_equipment_total_provision",
+      "label": "TOTAL PROVISION",
+      "section": "PROVISION FOR OPERATING EQUIPMENT",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 78
+    },
+    {
+      "auto_key": "other_expenses_room",
+      "metric_key": "other_expenses_room",
+      "label": "Room",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 79
+    },
+    {
+      "auto_key": "other_expenses_food_and_beverage",
+      "metric_key": "other_expenses_food_and_beverage",
+      "label": "Food & Beverage",
+      "section": "OTHER EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 80
+    },
+    {
+      "auto_key": "other_expenses_gallery",
+      "metric_key": "other_expenses_gallery",
+      "label": "Gallery",
+      "section": "OTHER EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 81
+    },
+    {
+      "auto_key": "other_expenses_spa_and_wellness",
+      "metric_key": "other_expenses_spa_and_wellness",
+      "label": "SPA & Wellness",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 82
+    },
+    {
+      "auto_key": "other_expenses_total_other_expenses",
+      "metric_key": "other_expenses_total_other_expenses",
+      "label": "TOTAL OTHER EXPENSES",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 83
+    },
+    {
+      "auto_key": "other_expenses_total_dept_cost_and_expenses",
+      "metric_key": "other_expenses_total_dept_cost_and_expenses",
+      "label": "TOTAL DEPT.COST & EXPENSES",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 84
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_room",
+      "metric_key": "dept_operating_profit_loss_room",
+      "label": "Room",
+      "section": "DEPT.OPERATING PROFIT ( LOSS )",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 85
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_food_and_beverage",
+      "metric_key": "dept_operating_profit_loss_food_and_beverage",
+      "label": "Food & Beverage",
+      "section": "DEPT.OPERATING PROFIT ( LOSS )",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 86
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_gallery",
+      "metric_key": "dept_operating_profit_loss_gallery",
+      "label": "Gallery",
+      "section": "DEPT.OPERATING PROFIT ( LOSS )",
+      "unit": "PCT",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 87
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_spa_and_wellness",
+      "metric_key": "dept_operating_profit_loss_spa_and_wellness",
+      "label": "SPA & Wellness",
+      "section": "DEPT.OPERATING PROFIT ( LOSS )",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 88
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_other_operating_departement_ood",
+      "metric_key": "dept_operating_profit_loss_other_operating_departement_ood",
+      "label": "Other Operating Departement (OOD)",
+      "section": "DEPT.OPERATING PROFIT ( LOSS )",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": false,
+      "display_order": 89
+    },
+    {
+      "auto_key": "dept_operating_profit_loss_total_dept_operating_profit_loss",
+      "metric_key": "total_dept_profit",
+      "label": "Total Departmental Profit",
+      "section": "Profitability",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 90
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_administration_and_general",
+      "metric_key": "payroll_and_related_expenses_administration_and_general",
+      "label": "Administration & General",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 91
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_sales_marketing",
+      "metric_key": "payroll_and_related_expenses_sales_marketing",
+      "label": "Sales Marketing",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 92
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_maintenance_and_engineering_pomec",
+      "metric_key": "payroll_and_related_expenses_maintenance_and_engineering_pomec",
+      "label": "Maintenance & Engineering (POMEC)",
+      "section": "PAYROLL & RELATED EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 93
+    },
+    {
+      "auto_key": "payroll_and_related_expenses_total_payroll_and_related_expenses_2",
+      "metric_key": "total_payroll_overhead",
+      "label": "Total Payroll (Overhead)",
+      "section": "Payroll",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 94
+    },
+    {
+      "auto_key": "other_expenses_administration_and_general",
+      "metric_key": "other_expenses_administration_and_general",
+      "label": "Administration & General",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 95
+    },
+    {
+      "auto_key": "other_expenses_sales_marketing",
+      "metric_key": "other_expenses_sales_marketing",
+      "label": "Sales Marketing",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 96
+    },
+    {
+      "auto_key": "other_expenses_maintenance_and_engineering_pomec",
+      "metric_key": "other_expenses_maintenance_and_engineering_pomec",
+      "label": "Maintenance & Engineering (POMEC)",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 97
+    },
+    {
+      "auto_key": "other_expenses_energy_cost",
+      "metric_key": "other_expenses_energy_cost",
+      "label": "Energy Cost",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 98
+    },
+    {
+      "auto_key": "other_expenses_total_other_expenses_2",
+      "metric_key": "other_expenses_total_other_expenses_2",
+      "label": "TOTAL OTHER EXPENSES",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 99
+    },
+    {
+      "auto_key": "other_expenses_total_overhead_departement",
+      "metric_key": "other_expenses_total_overhead_departement",
+      "label": "TOTAL OVERHEAD DEPARTEMENT",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 100
+    },
+    {
+      "auto_key": "other_expenses_gross_operating_income",
+      "metric_key": "gop",
+      "label": "Gross Operating Profit (GOP)",
+      "section": "Profitability",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 101
+    },
+    {
+      "auto_key": "other_expenses_management_fee",
+      "metric_key": "other_expenses_management_fee",
+      "label": "Management Fee",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 102
+    },
+    {
+      "auto_key": "other_expenses_employee_salary_compensation",
+      "metric_key": "other_expenses_employee_salary_compensation",
+      "label": "Employee Salary Compensation",
+      "section": "OTHER EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 103
+    },
+    {
+      "auto_key": "other_expenses_total_management_and_employee_insentive",
+      "metric_key": "other_expenses_total_management_and_employee_insentive",
+      "label": "TOTAL MANAGEMENT & EMPLOYEE INSENTIVE",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 104
+    },
+    {
+      "auto_key": "other_expenses_total_ebitda",
+      "metric_key": "ebitda",
+      "label": "EBITDA",
+      "section": "Profitability",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 105
+    },
+    {
+      "auto_key": "other_expenses_tax_and_insurance",
+      "metric_key": "other_expenses_tax_and_insurance",
+      "label": "Tax & Insurance",
+      "section": "OTHER EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 106
+    },
+    {
+      "auto_key": "other_expenses_other_provision",
+      "metric_key": "other_expenses_other_provision",
+      "label": "Other Provision",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 107
+    },
+    {
+      "auto_key": "other_expenses_depreciation_and_amortization",
+      "metric_key": "other_expenses_depreciation_and_amortization",
+      "label": "Depreciation & Amortization",
+      "section": "OTHER EXPENSES",
+      "unit": "PCT",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 108
+    },
+    {
+      "auto_key": "other_expenses_others_expense",
+      "metric_key": "other_expenses_others_expense",
+      "label": "Others Expense",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": false,
+      "display_order": 109
+    },
+    {
+      "auto_key": "other_expenses_total_other_expenses_3",
+      "metric_key": "other_expenses_total_other_expenses_3",
+      "label": "TOTAL OTHER EXPENSES",
+      "section": "OTHER EXPENSES",
+      "unit": "IDR",
+      "higher_is_better": false,
+      "is_total": true,
+      "display_order": 110
+    },
+    {
+      "auto_key": "other_expenses_nett_owner_share_profit",
+      "metric_key": "nett_owner_profit",
+      "label": "Nett Owner Share Profit",
+      "section": "Profitability",
+      "unit": "IDR",
+      "higher_is_better": true,
+      "is_total": true,
+      "display_order": 111
+    }
+  ]
+}
