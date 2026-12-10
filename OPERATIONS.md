@@ -1,0 +1,226 @@
+# Blue Karma Finance Intelligence — Operations Runbook
+
+This is the practical, month-to-month guide for running the finance dashboard
+yourself. It covers the three things you'll actually do: **add a new month of
+data**, **redeploy the website**, and **manage the secrets / AI**. It also has a
+quick map of how the whole system fits together and a troubleshooting section.
+
+> Audience: you, the operator. No prior backend experience assumed — every step
+> is a command you can copy. Anything marked ⚠️ touches a secret or production,
+> so read it before running.
+
+---
+
+## 1. What the system is (one minute)
+
+```
+  Excel P&L + Balance Sheet          Parser (Python)            Supabase (cloud DB)         Website (static SPA)
+  one pair per hotel per month  ──▶  detect + extract + score ──▶  hotels / metrics /    ──▶  finance.bluekarmasecrets.com
+                                     monthly_update.sh             budgets / uploads          (React, served by cPanel)
+                                                                        │
+                                                                        └──▶ Ask AI  ──▶  Supabase Edge Function ──▶ Groq
+```
+
+- **Three properties**, keyed internally by code:
+  - **BKS** — Blue Karma Seminyak (Seminyak), 18 rooms
+  - **BKU** — Blue Karma Ubud (Ubud), 20 rooms
+  - **BKV** — Blue Karma Village (Umalas), 15 rooms
+- **Supabase** holds the data. Project ref: `bmawlazbqdmkzrbcfxty`
+  (URL `https://bmawlazbqdmkzrbcfxty.supabase.co`).
+- The **website** is a static build (plain HTML/JS) served from your cPanel
+  server. It reads the DB directly in the browser using the *publishable* key.
+- **Ask AI** runs server-side in a Supabase Edge Function so the Groq key and
+  the service key stay off the browser.
+
+### The two Supabase keys — never mix them up ⚠️
+
+| Key | Looks like | Where it lives | Can it be public? |
+|-----|-----------|----------------|-------------------|
+| **Publishable** | `sb_publishable_…` | website build (`apps/web/.env.local`) | Yes — browser-safe, read-only via RLS |
+| **Secret (service role)** | `sb_secret_…` | parser (loading data) + Edge Function secrets | **NO — never in the browser or the repo** |
+
+If you ever paste the secret key somewhere public, rotate it in the Supabase
+dashboard (Settings → API) immediately.
+
+---
+
+## 2. Add a new month of data (the main monthly task)
+
+You do this once a month when the new P&L and Balance Sheet workbooks are ready.
+
+### 2.1 One-time setup (first run only)
+
+On whatever machine you run the parser from (your laptop or the server):
+
+```bash
+cd services/parser
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2.2 Lay out the month's files
+
+Put the month's workbooks in one folder. The parser reads `.xls`/`.xlsx` and
+pairs each hotel's P&L with its Balance Sheet by looking inside the files, so
+exact filenames don't matter — but keeping one folder per month keeps you sane:
+
+```
+~/finance-months/
+  2026-12/
+    Seminyak P&L Dec 2026.xlsx
+    Seminyak Balance Sheet Dec 2026.xlsx
+    Ubud P&L Dec 2026.xlsx
+    ...
+```
+
+### 2.3 Run the one command ⚠️
+
+```bash
+cd services/parser
+source .venv/bin/activate
+
+SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
+./monthly_update.sh ~/finance-months/2026-12
+```
+
+What it does, in order:
+1. **Parses** every workbook in the folder → writes `ingest_out_<timestamp>/metrics.jsonl`
+   plus a `manifest.json` showing what mapped to what and a quality score.
+2. **Loads** those rows into Supabase (one `uploads` row + `metrics` +
+   `budgets` per hotel/period). It's **idempotent** — re-running the same month
+   replaces that month cleanly, so it's safe to run twice.
+
+**Always dry-run first if you're unsure** — it parses and shows what *would*
+load without writing anything:
+
+```bash
+SUPABASE_URL=... SUPABASE_KEY=... ./monthly_update.sh --dry-run ~/finance-months/2026-12
+```
+
+### 2.4 Verify
+
+- Open `ingest_out_<timestamp>/manifest.json` and skim the confidence/quality
+  scores. Anything low means a workbook didn't match the expected layout —
+  check that hotel's file before trusting its numbers.
+- Open the dashboard. The new month should appear in the Portfolio trend,
+  Properties pace, and the Audit page (which shows the latest upload per hotel).
+
+The dashboard reads the DB live — **no website redeploy is needed just to show
+new data.** You only redeploy when the *code* changes (section 3).
+
+---
+
+## 3. Redeploy the website (only when code changes)
+
+The site is a static build on your cPanel server. Redeploy when you've pulled
+new code or changed `apps/web`. Run this on the **server** over SSH:
+
+```bash
+cd /home/ethnicet/bkfin-build
+git pull
+cd apps/web
+npm ci
+npm run build
+rsync -a --delete --exclude='.well-known' dist/ /home/ethnicet/public_html/finance.bluekarmasecrets.com/
+chown -R ethnicet:ethnicet /home/ethnicet/public_html/finance.bluekarmasecrets.com
+```
+
+Notes:
+- `--exclude='.well-known'` preserves the AutoSSL/ACME challenge files, so HTTPS
+  keeps working across deploys.
+- The build reads `apps/web/.env.local` for the Supabase URL + **publishable**
+  key. That file lives on the server and is **not** committed. If you ever need
+  to recreate it:
+  ```bash
+  cat > /home/ethnicet/bkfin-build/apps/web/.env.local <<'EOF'
+  VITE_SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co
+  VITE_SUPABASE_ANON_KEY=sb_publishable_YOUR_PUBLISHABLE_KEY
+  EOF
+  ```
+  (Only the publishable key goes here — never the secret key.)
+- Verify after deploy:
+  ```bash
+  curl -sI https://finance.bluekarmasecrets.com | head -1   # expect HTTP/2 200
+  ```
+
+---
+
+## 4. Secrets & the Ask AI agent
+
+### 4.1 Where every secret lives
+
+| Secret | Home | Used for |
+|--------|------|----------|
+| `sb_publishable_…` | `apps/web/.env.local` on the server | browser reads the DB |
+| `sb_secret_…` | passed as `SUPABASE_KEY` when loading; also a Function secret | parser writes; Edge Function reads |
+| `GROQ_API_KEY` | Supabase → Edge Functions → **Secrets** | Ask AI calls Groq |
+| `GROQ_MODEL` | Supabase Function secret (optional) | which Groq model to use |
+
+### 4.2 The Ask AI Edge Function
+
+- The function **must be named exactly `ask`** — the website calls
+  `supabase.functions.invoke("ask", …)`. If you recreate it, don't accept the
+  auto-generated name (e.g. `swift-task`); rename it to `ask`.
+- Its code is in `supabase/functions/ask/index.ts`. It reads hotels/metrics/
+  budgets with the service key, builds a **factual context** (latest month per
+  hotel: actual vs budget vs last year, portfolio totals, 12-month trend), and
+  asks Groq to answer **only from those numbers**.
+- Model: it defaults to `openai/gpt-oss-120b`. To change it, set the
+  `GROQ_MODEL` secret (e.g. `openai/gpt-oss-20b`). ⚠️ `llama-3.3-70b-versatile`
+  is Enterprise-only now and will 404 on the free tier — don't use it.
+
+Deploy the function from the Supabase dashboard (Edge Functions → the `ask`
+function → paste the file contents) or via the Supabase CLI if you set it up.
+
+### 4.3 Quick health check for Ask AI
+
+Ask it something you can verify, e.g. *"What was owner profit last month vs
+budget?"* The answer should quote exact Rupiah figures that match the dashboard.
+If it errors, see troubleshooting below.
+
+---
+
+## 5. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---------|--------------|-----|
+| `monthly_update.sh` says "no metrics extracted" | Workbooks didn't match expected layout, or wrong folder | Open `manifest.json`; confirm the folder has the P&L **and** Balance Sheet for each hotel |
+| Load fails with 401/403 | Wrong or missing `SUPABASE_KEY` | Use the `sb_secret_…` service key, not the publishable one |
+| Load fails with 409 duplicate key | (already handled) budgets upsert conflict | Re-run — the loader deletes+recreates the month idempotently |
+| New month not on dashboard | Browser cache, or load didn't run | Hard-refresh; re-run the load; check the Audit page's latest upload |
+| Website shows old code after deploy | Build not rsynced, or cache | Re-run the deploy block; hard-refresh; confirm `curl -sI` returns 200 |
+| HTTPS broken after deploy | `.well-known` got wiped | Ensure `--exclude='.well-known'` is in the rsync; re-run AutoSSL: `whmapi1 start_autossl_check_for_one_user username=ethnicet` |
+| Ask AI: "Edge Function returned a non-2xx" | Groq model retired, or `GROQ_API_KEY` missing | Set `GROQ_MODEL=openai/gpt-oss-120b`; confirm `GROQ_API_KEY` secret is set |
+| Ask AI: "Failed to send a request to the Edge Function" | Function not named `ask`, or not deployed | Rename/redeploy the function as `ask` |
+| A hotel shows wrong rooms / name | `hotels` row drifted | Codes are BKS/BKU/BKV; rooms 18/20/15 — fix the `hotels` row in Supabase |
+
+---
+
+## 6. Handy reference
+
+- **Repo:** `balibluekarmawebsite-max/financedashboard` (public)
+- **Dev branch:** `claude/laughing-heisenberg-9x8xk5`
+- **Supabase project ref:** `bmawlazbqdmkzrbcfxty`
+- **Live site:** https://finance.bluekarmasecrets.com
+- **Server account:** `ethnicet` on the cPanel host (IP `129.121.74.170`)
+- **Docroot:** `/home/ethnicet/public_html/finance.bluekarmasecrets.com`
+- **Build checkout on server:** `/home/ethnicet/bkfin-build`
+- **DNS:** Cloudflare, A record (DNS-only / grey cloud) → server IP
+
+Local dev (on your machine):
+
+```bash
+cd apps/web
+npm install
+npm run dev        # http://localhost:5173, uses apps/web/.env.local
+npx tsc --noEmit   # typecheck
+npm run build      # production build into dist/
+```
+
+Parser tests:
+
+```bash
+cd services/parser && source .venv/bin/activate && python -m pytest
+```

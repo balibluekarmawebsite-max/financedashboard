@@ -4,6 +4,7 @@ import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/components/fin/auth-context";
 
 const items = [
   { title: "Portfolio", url: "/", icon: BarChart3 },
@@ -19,6 +20,9 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const { email, demo } = useAuth();
+  const who = email ?? (demo ? "Sample data" : "Signed in");
+  const sub = demo ? "Demo mode · 3 properties" : "Signed in · 3 properties";
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="px-4 py-6">
@@ -57,8 +61,8 @@ export function AppSidebar() {
       {!collapsed && (
         <SidebarFooter className="p-4">
           <div className="rounded-lg border border-sidebar-border p-3 text-xs text-sidebar-foreground/70">
-            <p className="font-medium text-sidebar-accent-foreground">Putu Agnes Andika</p>
-            <p>Owner · 3 properties</p>
+            <p className="truncate font-medium text-sidebar-accent-foreground" title={who}>{who}</p>
+            <p>{sub}</p>
           </div>
         </SidebarFooter>
       )}
