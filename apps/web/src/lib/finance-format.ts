@@ -1,4 +1,11 @@
+/** Full rupiah, grouped with thousands separators — e.g. "Rp 164,759,829". */
 export function idr(v: number): string {
+  const sign = v < 0 ? "−" : "";
+  return `${sign}Rp ${Math.round(Math.abs(v)).toLocaleString("en-US")}`;
+}
+
+/** Compact rupiah for tight spaces like chart axis ticks — e.g. "Rp 1.35 B". */
+export function idrCompact(v: number): string {
   const a = Math.abs(v);
   const sign = v < 0 ? "−" : "";
   if (a >= 1e9) return `${sign}Rp ${(a / 1e9).toFixed(2)} B`;

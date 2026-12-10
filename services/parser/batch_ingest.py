@@ -38,7 +38,7 @@ except ImportError:  # running from another cwd
     from cli import gather_detect_texts
 
 _EXTS = (".xls", ".xlsx")
-HOTEL_NAMES = {"BKDS": "Seminyak", "BKDU": "Ubud", "BKV": "Villas"}
+HOTEL_NAMES = {"BKS": "Seminyak", "BKU": "Ubud", "BKV": "Village"}
 
 # headline lines for the management summary.
 # (needle, column, exact?) — exact matches the whole metric_key; otherwise the
@@ -80,9 +80,9 @@ def hotel_of(path: str) -> str | None:
         return code
     # folder hint (e.g. ".../BK VILLAGE/..", ".../BKU/..")
     parent = os.path.basename(os.path.dirname(path)).upper()
-    for hint, c in (("VILLAGE", "BKV"), ("BKDV", "BKV"), ("BKV", "BKV"),
-                    ("BKU", "BKDU"), ("UBUD", "BKDU"),
-                    ("BKS", "BKDS"), ("SEMINYAK", "BKDS")):
+    for hint, c in (("VILLAGE", "BKV"), ("UMALAS", "BKV"), ("BKDV", "BKV"), ("BKV", "BKV"),
+                    ("BKDU", "BKU"), ("UBUD", "BKU"), ("BKU", "BKU"),
+                    ("BKDS", "BKS"), ("SEMINYAK", "BKS"), ("BKS", "BKS")):
         if hint in parent:
             return c
     return None
@@ -187,7 +187,7 @@ def main(argv=None):
                     manifest.append({"pnl_file": os.path.basename(p), "error": str(e)})
 
     # sort by period then hotel
-    order = {"BKDS": 0, "BKDU": 1, "BKV": 2}
+    order = {"BKS": 0, "BKU": 1, "BKV": 2}
     records.sort(key=lambda r: (r["period"] or "", order.get(r["hotel"], 9)))
 
     # write metrics.jsonl (strip private _counts)

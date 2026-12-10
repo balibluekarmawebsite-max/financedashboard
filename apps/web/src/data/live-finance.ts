@@ -11,7 +11,7 @@
  */
 import { supabase } from "@/lib/supabase";
 
-export type HotelCode = "BKDS" | "BKDU" | "BKV";
+export type HotelCode = "BKS" | "BKU" | "BKV";
 
 export interface LiveHotel {
   code: HotelCode;

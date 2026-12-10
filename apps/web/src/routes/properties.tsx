@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { idr, pct, num, variance, type Status } from "@/lib/finance-format";
+import { idr, idrCompact, pct, num, variance, type Status } from "@/lib/finance-format";
 import { useFinance, type HotelCode } from "@/components/fin/finance-data";
 import { costPct, payrollPct } from "@/data/live-finance";
 import { Panel, PageHeader } from "@/components/fin/panel";
 import { Delta, StatusPill } from "@/components/fin/status";
 import { cn } from "@/lib/utils";
 
-const codes: HotelCode[] = ["BKDS", "BKDU", "BKV"];
+const codes: HotelCode[] = ["BKS", "BKU", "BKV"];
 export const Route = createFileRoute("/properties")({
   validateSearch: (s: Record<string, unknown>): { hotel?: HotelCode } => {
     const h = s["hotel"];
@@ -19,10 +19,10 @@ export const Route = createFileRoute("/properties")({
 const grade = (s: Status) => (s === "ahead" ? "A" : s === "watch" ? "B" : "D");
 
 function Properties() {
-  const { hotel = "BKDS" } = Route.useSearch();
+  const { hotel = "BKS" } = Route.useSearch();
   const fin = useFinance();
   const h = fin.hotels.find((x) => x.code === hotel) ?? fin.hotels[0];
-  const code = h?.code ?? "BKDS";
+  const code = h?.code ?? "BKS";
   const sc = fin.scope(code);
   const a = sc.actual;
   const b = sc.budget;
@@ -103,7 +103,7 @@ function Properties() {
               <LineChart data={forecast} margin={{ left: 0, right: 8 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="m" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} interval={0} />
-                <YAxis tickFormatter={(v: number) => idr(v)} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={80} />
+                <YAxis tickFormatter={(v: number) => idrCompact(v)} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={80} />
                 <Tooltip formatter={(v: number) => idr(v)} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                 <Line dataKey="budget" name="Budget" stroke="var(--muted-foreground)" strokeDasharray="4 4" dot={false} />
                 <Line dataKey="actual" name="Actual" stroke="var(--primary)" strokeWidth={2} dot={false} />

@@ -6,17 +6,23 @@ from datetime import date
 
 from .grid import norm_text
 
-# Hotel keyword → code. Order matters: first match wins.
+# Hotel keyword → canonical code. Order matters: first match wins.
 _HOTEL_KEYWORDS = [
-    ("SEMINYAK", "BKDS"),
-    ("UBUD", "BKDU"),
+    ("SEMINYAK", "BKS"),
+    ("UBUD", "BKU"),
+    ("UMALAS", "BKV"),
     ("NUSA DUA", "BKV"),
     ("VILLAGE", "BKV"),   # "BK VILLAGE" foldered drops
     ("VILLA", "BKV"),
 ]
 
-# Filename/code aliases the finance team uses for the Villas property.
-_HOTEL_ALIASES = [("BKDV", "BKV")]
+# Filename/text code tokens → canonical code. Includes the legacy "Dijiwa"
+# codes (BKDS/BKDU) and the villas alias (BKDV) the finance team still uses in
+# file names, all mapped to the current codes (BKS/BKU/BKV).
+_HOTEL_ALIASES = [
+    ("BKDS", "BKS"), ("BKDU", "BKU"), ("BKDV", "BKV"),
+    ("BKS", "BKS"), ("BKU", "BKU"), ("BKV", "BKV"),
+]
 
 _MONTHS = {
     "JANUARY": 1, "FEBRUARY": 2, "MARCH": 3, "APRIL": 4, "MAY": 5, "JUNE": 6,
@@ -27,19 +33,13 @@ _MONTHS = {
 }
 
 
-_HOTEL_CODES = ("BKDS", "BKDU", "BKV")
-
-
 def detect_hotel(texts: list[str], filename: str = "") -> str | None:
     blob = " ".join(norm_text(t).upper() for t in texts) + " " + filename.upper()
-    # aliases first: "BKDV" must map to BKV before the BKDS/BKDU/BKV scan,
-    # since "BKDV" contains neither of the three canonical codes as a substring.
-    for alias, code in _HOTEL_ALIASES:
-        if alias in blob:
-            return code
-    # explicit code in filename/text wins (e.g. "09. BKV - PNL.xlsx")
-    for code in _HOTEL_CODES:
-        if code in blob:
+    # explicit code tokens in filename/text win (e.g. "09. BKV - PNL.xlsx", or a
+    # legacy "BKDS"/"BKDU"/"BKDV"), mapped to the canonical code; checked before
+    # the keyword scan.
+    for token, code in _HOTEL_ALIASES:
+        if token in blob:
             return code
     for keyword, code in _HOTEL_KEYWORDS:
         if keyword in blob:

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AlertTriangle, ArrowRight, Database, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { idr, pct, signedPct, variance } from "@/lib/finance-format";
+import { idr, idrCompact, pct, signedPct, variance } from "@/lib/finance-format";
 import { useDashboard } from "@/components/fin/dashboard-context";
 import { useFinance, type LiveField } from "@/components/fin/finance-data";
 import { KpiCard, type Kpi } from "@/components/fin/kpi-card";
@@ -172,7 +172,7 @@ function Portfolio() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={bridge} margin={{ left: 0, right: 8, top: 8 }}>
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v: number) => idr(v)} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={80} />
+                <YAxis tickFormatter={(v: number) => idrCompact(v)} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={80} />
                 <Tooltip cursor={{ fill: "var(--muted)" }} contentStyle={tooltipStyle} formatter={(v: number, n: string) => (n === "base" ? null : idr(v))} />
                 <Bar dataKey="base" stackId="a" fill="transparent" isAnimationActive={false} />
                 <Bar dataKey="value" stackId="a" radius={[4, 4, 0, 0]} isAnimationActive={false}>

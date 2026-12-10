@@ -43,7 +43,7 @@ export function Drilldown({ target, onClose }: { target: DrillTarget | null; onC
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
                   <FileSpreadsheet className="h-5 w-5 text-gold" />
                   <div className="min-w-0">
-                    <p className="truncate font-medium">BKDS_PL_NOV26.xlsx · v2</p>
+                    <p className="truncate font-medium">BKS_PL_NOV26.xlsx · v2</p>
                     <p className="text-xs text-muted-foreground">Sheet P&amp;L · cell F42 · uploaded 02 Dec 2026</p>
                   </div>
                   <ConfidenceBadge c="HIGH" />

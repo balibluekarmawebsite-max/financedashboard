@@ -1,5 +1,5 @@
 // Sample data shaped like the planned metric store. Deterministic (no Math.random) so SSR is stable.
-export type HotelCode = "BKDS" | "BKDU" | "BKV";
+export type HotelCode = "BKS" | "BKU" | "BKV";
 export type Confidence = "HIGH" | "REVIEW" | "LOW";
 
 export interface Hotel {
@@ -11,9 +11,9 @@ export interface Hotel {
 }
 
 export const hotels: Hotel[] = [
-  { code: "BKDS", name: "Blue Karma Dijiwa Seminyak", location: "Seminyak, Bali", rooms: 64, confidence: "HIGH" },
-  { code: "BKDU", name: "Blue Karma Dijiwa Ubud", location: "Ubud, Bali", rooms: 48, confidence: "REVIEW" },
-  { code: "BKV", name: "Blue Karma Villas", location: "Nusa Dua, Bali", rooms: 32, confidence: "HIGH" },
+  { code: "BKS", name: "Blue Karma Seminyak", location: "Seminyak, Bali", rooms: 18, confidence: "HIGH" },
+  { code: "BKU", name: "Blue Karma Ubud", location: "Ubud, Bali", rooms: 20, confidence: "REVIEW" },
+  { code: "BKV", name: "Blue Karma Village", location: "Umalas, Bali", rooms: 15, confidence: "HIGH" },
 ];
 
 export const months = [
@@ -30,11 +30,11 @@ export interface MonthMetrics {
 }
 
 const base: Record<HotelCode, { rev: number; occ: number; adr: number; margin: number; ota: number; rooms: number }> = {
-  BKDS: { rev: 4.8e9, occ: 0.78, adr: 2.85e6, margin: 0.41, ota: 0.17, rooms: 64 },
-  BKDU: { rev: 3.4e9, occ: 0.71, adr: 3.1e6, margin: 0.33, ota: 0.23, rooms: 48 },
+  BKS: { rev: 4.8e9, occ: 0.78, adr: 2.85e6, margin: 0.41, ota: 0.17, rooms: 64 },
+  BKU: { rev: 3.4e9, occ: 0.71, adr: 3.1e6, margin: 0.33, ota: 0.23, rooms: 48 },
   BKV: { rev: 2.6e9, occ: 0.83, adr: 4.2e6, margin: 0.44, ota: 0.27, rooms: 32 },
 };
-const offset: Record<HotelCode, number> = { BKDS: 0, BKDU: 1.7, BKV: 3.1 };
+const offset: Record<HotelCode, number> = { BKS: 0, BKU: 1.7, BKV: 3.1 };
 
 function build(code: HotelCode, i: number, scale: number, drift: number): MonthMetrics {
   const b = base[code];
@@ -55,8 +55,8 @@ function build(code: HotelCode, i: number, scale: number, drift: number): MonthM
   };
 }
 
-// Actual drifts per hotel: BKDS beats, BKDU misses on cost, BKV is near plan.
-const actualDrift: Record<HotelCode, number> = { BKDS: 0.035, BKDU: -0.07, BKV: -0.012 };
+// Actual drifts per hotel: BKS beats, BKU misses on cost, BKV is near plan.
+const actualDrift: Record<HotelCode, number> = { BKS: 0.035, BKU: -0.07, BKV: -0.012 };
 
 export function series(code: HotelCode) {
   return months.map((m, i) => ({
@@ -107,19 +107,19 @@ export const auditLayers = [
   { n: 5, name: "Portfolio drift", desc: "Divergence from the portfolio pattern." },
 ];
 export const findings: Finding[] = [
-  { id: "F-1042", hotel: "BKDU", layer: 2, severity: "critical", rule: "CONS-07", message: "F&B department subtotal does not foot to line items (Δ Rp 18.4 M).", cell: "P&L!F42", status: "open" },
-  { id: "F-1043", hotel: "BKDU", layer: 3, severity: "warning", rule: "HIST-02", message: "Payroll % up 4.1 pts MoM — outside 3σ of 24-month history.", cell: "P&L!F88", status: "open" },
+  { id: "F-1042", hotel: "BKU", layer: 2, severity: "critical", rule: "CONS-07", message: "F&B department subtotal does not foot to line items (Δ Rp 18.4 M).", cell: "P&L!F42", status: "open" },
+  { id: "F-1043", hotel: "BKU", layer: 3, severity: "warning", rule: "HIST-02", message: "Payroll % up 4.1 pts MoM — outside 3σ of 24-month history.", cell: "P&L!F88", status: "open" },
   { id: "F-1039", hotel: "BKV", layer: 4, severity: "warning", rule: "AI-SEM-11", message: "Commentary notes villa closure, yet rooms sold unchanged.", cell: "Stats!C12", status: "acknowledged" },
-  { id: "F-1031", hotel: "BKDS", layer: 1, severity: "info", rule: "PARSE-03", message: "Spa retail line used text format; converted automatically.", cell: "P&L!F61", status: "resolved" },
+  { id: "F-1031", hotel: "BKS", layer: 1, severity: "info", rule: "PARSE-03", message: "Spa retail line used text format; converted automatically.", cell: "P&L!F61", status: "resolved" },
   { id: "F-1044", hotel: "BKV", layer: 5, severity: "info", rule: "PORT-04", message: "OTA commission 27% vs portfolio 21% — above peer pattern.", cell: "P&L!F19", status: "open" },
 ];
 
 export const uploads = [
-  { date: "02 Dec 2026", hotel: "BKDS" as HotelCode, period: "Nov 2026", file: "BKDS_PL_NOV26.xlsx", metrics: 148, quality: 97, confidence: "HIGH" as Confidence, version: "v2", status: "Final" },
-  { date: "03 Dec 2026", hotel: "BKDU" as HotelCode, period: "Nov 2026", file: "BKDU P&L Nov 2026.xlsx", metrics: 143, quality: 81, confidence: "REVIEW" as Confidence, version: "v3", status: "Draft" },
+  { date: "02 Dec 2026", hotel: "BKS" as HotelCode, period: "Nov 2026", file: "BKS_PL_NOV26.xlsx", metrics: 148, quality: 97, confidence: "HIGH" as Confidence, version: "v2", status: "Final" },
+  { date: "03 Dec 2026", hotel: "BKU" as HotelCode, period: "Nov 2026", file: "BKU P&L Nov 2026.xlsx", metrics: 143, quality: 81, confidence: "REVIEW" as Confidence, version: "v3", status: "Draft" },
   { date: "04 Dec 2026", hotel: "BKV" as HotelCode, period: "Nov 2026", file: "BKV_Nov26_final.xls", metrics: 147, quality: 93, confidence: "HIGH" as Confidence, version: "v1", status: "Final" },
-  { date: "03 Nov 2026", hotel: "BKDS" as HotelCode, period: "Oct 2026", file: "BKDS_PL_OCT26.xlsx", metrics: 147, quality: 95, confidence: "HIGH" as Confidence, version: "v1", status: "Final" },
-  { date: "05 Nov 2026", hotel: "BKDU" as HotelCode, period: "Oct 2026", file: "BKDU P&L Oct 2026.xlsx", metrics: 146, quality: 88, confidence: "HIGH" as Confidence, version: "v2", status: "Final" },
+  { date: "03 Nov 2026", hotel: "BKS" as HotelCode, period: "Oct 2026", file: "BKS_PL_OCT26.xlsx", metrics: 147, quality: 95, confidence: "HIGH" as Confidence, version: "v1", status: "Final" },
+  { date: "05 Nov 2026", hotel: "BKU" as HotelCode, period: "Oct 2026", file: "BKU P&L Oct 2026.xlsx", metrics: 146, quality: 88, confidence: "HIGH" as Confidence, version: "v2", status: "Final" },
 ];
 
 /** Current-month actual/budget/LY plus 13-month series for the selected scope. */

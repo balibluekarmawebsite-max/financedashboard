@@ -58,8 +58,8 @@ class TestDetectGrid(unittest.TestCase):
 
 class TestDetect(unittest.TestCase):
     def test_hotel(self):
-        self.assertEqual(detect_hotel(["BLUE KARMA DIJIWA - SEMINYAK"]), "BKDS")
-        self.assertEqual(detect_hotel(["something ubud villa"]), "BKDU")
+        self.assertEqual(detect_hotel(["BLUE KARMA DIJIWA - SEMINYAK"]), "BKS")
+        self.assertEqual(detect_hotel(["something ubud villa"]), "BKU")
         self.assertEqual(detect_hotel([], "09. BKV - PNL.xlsx"), "BKV")
 
     def test_period(self):
