@@ -7,7 +7,7 @@
 //
 // Secrets (set with `supabase secrets set`):
 //   GROQ_API_KEY   — required, from console.groq.com
-//   GROQ_MODEL     — optional, defaults to llama-3.3-70b-versatile
+//   GROQ_MODEL     — optional, defaults to openai/gpt-oss-120b
 //
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
   const groqKey = Deno.env.get("GROQ_API_KEY");
   if (!groqKey) return json({ error: "GROQ_API_KEY is not configured on the server." }, 500);
-  const model = Deno.env.get("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
+  const model = Deno.env.get("GROQ_MODEL") ?? "openai/gpt-oss-120b";
 
   let question = "";
   let property = "ALL";
