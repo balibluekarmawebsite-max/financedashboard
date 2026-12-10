@@ -198,7 +198,50 @@ If it errors, see troubleshooting below.
 
 ---
 
-## 6. Handy reference
+## 6. Security posture & required settings ⚠️
+
+This is a **public GitHub repo** and the website reads the database **directly
+from the browser** with the publishable key. That design is safe *only* because
+of the controls below. Two of them are dashboard settings you must confirm — I
+can't set them from code.
+
+### What's already enforced (in code / SQL)
+- **No secrets in the repo.** Scanned tree + full git history: clean. Only the
+  publishable key ships to the browser (safe by design); the secret and Groq
+  keys live only in the parser env and Supabase Function secrets.
+- **Row-Level Security** on every table. The anonymous (logged-out) role can
+  read only hotel names + metric definitions — **no financial figures**.
+  Signed-in users can read financials but **cannot write** them; only the
+  service-role key (parser) writes.
+- **Ask AI requires a signed-in user.** The `ask` function verifies the
+  caller's session and refuses the public anon key, so no one can pull
+  financials through the AI without logging in. It also validates the property
+  filter and treats the question as untrusted input.
+
+### ⚠️ You must confirm these two settings
+1. **Disable public sign-ups** — Supabase → Authentication → Providers (or
+   Settings) → turn **OFF** "Allow new users to sign up". This is the single
+   most important control: if sign-ups are open, anyone could register and then
+   read all financials (RLS allows any *authenticated* user to read). Create the
+   2–3 real user accounts manually (Authentication → Users → Add user) and keep
+   sign-ups closed.
+2. **Set the AI function's allowed origin (optional but recommended)** — add a
+   Function secret `ALLOWED_ORIGIN=https://finance.bluekarmasecrets.com` so only
+   your site can call Ask AI from a browser.
+
+### After changing the `ask` function
+Redeploy it (Supabase → Edge Functions → `ask` → paste the updated
+`supabase/functions/ask/index.ts`, or `supabase functions deploy ask`). The new
+auth gate only takes effect once redeployed. Test: logged in, Ask AI answers;
+the function should reject calls that carry only the anon key.
+
+### If a key ever leaks
+Rotate it in Supabase → Settings → API (secret key) or console.groq.com (Groq
+key), update the parser env / Function secret, and redeploy.
+
+---
+
+## 7. Handy reference
 
 - **Repo:** `balibluekarmawebsite-max/financedashboard` (public)
 - **Dev branch:** `claude/laughing-heisenberg-9x8xk5`
