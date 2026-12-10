@@ -277,3 +277,18 @@ Parser tests:
 ```bash
 cd services/parser && source .venv/bin/activate && python -m pytest
 ```
+
+Post-deploy health check (run after redeploying the site or the `ask` function):
+
+```bash
+# Site only:
+./scripts/healthcheck.sh
+
+# Full check (also verifies the data + AI boundaries) — pass the PUBLIC key:
+SUPABASE_ANON_KEY=sb_publishable_YOUR_PUBLISHABLE_KEY ./scripts/healthcheck.sh
+```
+
+It verifies the site returns 200, that the public key can read hotel names but
+**not** financial metrics (RLS boundary), and that anonymous Ask AI calls are
+refused (auth-gate). It uses only public values — never pass the secret key. Exit
+code is 0 only if everything passes, so you can later wire it into cron/CI.
