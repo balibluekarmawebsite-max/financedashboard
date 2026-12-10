@@ -229,11 +229,21 @@ can't set them from code.
    Function secret `ALLOWED_ORIGIN=https://finance.bluekarmasecrets.com` so only
    your site can call Ask AI from a browser.
 
+### Ask AI daily usage cap (cost guard)
+On top of the sign-in requirement, Ask AI caps how many questions one user can
+ask per day, so a stuck loop or a stolen session can't run up Groq cost.
+- One-time: run `supabase/migrations/0004_ai_usage.sql` in Supabase → SQL
+  Editor (creates the `ai_usage` counter + `increment_ai_usage` function).
+- Tune the limit with the Function secret `AI_DAILY_LIMIT` (default **50**).
+- A user over the limit gets a friendly "Daily question limit reached" message
+  and can ask again the next day. The counter fails open if it errors, so a
+  database hiccup never blocks the feature — the sign-in gate is the real guard.
+
 ### After changing the `ask` function
 Redeploy it (Supabase → Edge Functions → `ask` → paste the updated
 `supabase/functions/ask/index.ts`, or `supabase functions deploy ask`). The new
-auth gate only takes effect once redeployed. Test: logged in, Ask AI answers;
-the function should reject calls that carry only the anon key.
+auth gate and usage cap only take effect once redeployed. Test: logged in, Ask
+AI answers; the function should reject calls that carry only the anon key.
 
 ### If a key ever leaks
 Rotate it in Supabase → Settings → API (secret key) or console.groq.com (Groq

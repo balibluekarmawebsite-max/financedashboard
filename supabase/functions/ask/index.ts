@@ -85,6 +85,24 @@ Deno.serve(async (req) => {
   }
   if (!question) return json({ error: "Please include a question." }, 400);
 
+  // Per-user daily usage cap (cost guard). Counts only real questions, and
+  // fails open if the counter errors — the auth gate above is the primary
+  // control. Set AI_DAILY_LIMIT to tune it (default 50).
+  const dailyLimit = Number(Deno.env.get("AI_DAILY_LIMIT") ?? "50");
+  if (Number.isFinite(dailyLimit) && dailyLimit > 0) {
+    const day = new Date().toISOString().slice(0, 10);
+    const { data: used, error: usageErr } = await supa.rpc("increment_ai_usage", {
+      p_user: userData.user.id,
+      p_day: day,
+    });
+    if (!usageErr && typeof used === "number" && used > dailyLimit) {
+      return json(
+        { error: `Daily question limit reached (${dailyLimit}). Please try again tomorrow.` },
+        429,
+      );
+    }
+  }
+
   // Pull hotels + all metrics/budgets, pivot to code → period → field.
   const [{ data: hotels }, { data: metrics }, { data: budgets }] = await Promise.all([
     supa.from("hotels").select("id,code,name,location,rooms").order("code"),
