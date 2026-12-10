@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AskRouteImport } from './routes/ask'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as PropertiesRouteImport } from './routes/properties'
@@ -19,6 +20,11 @@ import { Route as UploadRouteImport } from './routes/upload'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditRoute = AuditRouteImport.update({
@@ -49,6 +55,7 @@ const UploadRoute = UploadRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
   '/budget': typeof BudgetRoute
   '/properties': typeof PropertiesRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
   '/budget': typeof BudgetRoute
   '/properties': typeof PropertiesRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
   '/budget': typeof BudgetRoute
   '/properties': typeof PropertiesRoute
@@ -74,12 +83,15 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/audit' | '/budget' | '/properties' | '/report' | '/upload'
+  fullPaths:
+    '/' | '/ask' | '/audit' | '/budget' | '/properties' | '/report' | '/upload'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/audit' | '/budget' | '/properties' | '/report' | '/upload'
+  to:
+    '/' | '/ask' | '/audit' | '/budget' | '/properties' | '/report' | '/upload'
   id:
     | '__root__'
     | '/'
+    | '/ask'
     | '/audit'
     | '/budget'
     | '/properties'
@@ -89,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AskRoute: typeof AskRoute
   AuditRoute: typeof AuditRoute
   BudgetRoute: typeof BudgetRoute
   PropertiesRoute: typeof PropertiesRoute
@@ -103,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit': {
@@ -145,6 +165,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AskRoute: AskRoute,
   AuditRoute: AuditRoute,
   BudgetRoute: BudgetRoute,
   PropertiesRoute: PropertiesRoute,

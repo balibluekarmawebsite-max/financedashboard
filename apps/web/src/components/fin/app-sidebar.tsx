@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, Building2, FileText, Landmark, ShieldCheck, UploadCloud } from "lucide-react";
+import { BarChart3, Building2, FileText, Landmark, ShieldCheck, Sparkles, UploadCloud } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -7,6 +7,7 @@ import {
 
 const items = [
   { title: "Portfolio", url: "/", icon: BarChart3 },
+  { title: "Ask AI", url: "/ask", icon: Sparkles },
   { title: "Properties", url: "/properties", icon: Building2 },
   { title: "Performance Report", url: "/report", icon: FileText },
   { title: "Audit & Trust", url: "/audit", icon: ShieldCheck },
