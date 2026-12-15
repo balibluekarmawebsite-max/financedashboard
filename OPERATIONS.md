@@ -110,6 +110,26 @@ SUPABASE_URL=... SUPABASE_KEY=... ./monthly_update.sh --dry-run ~/finance-months
 The dashboard reads the DB live — **no website redeploy is needed just to show
 new data.** You only redeploy when the *code* changes (section 3).
 
+### 2.5 Export / extract all stored data
+
+To pull everything back out of the database — for a backup, to open in Excel, to
+reconcile against the source workbooks, or to feed a report — run:
+
+```bash
+cd services/parser
+SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
+python export_supabase.py --url "$SUPABASE_URL"
+```
+
+It writes `export_<timestamp>/` containing:
+- `all_metrics_long.csv` — one row per (hotel, month, metric) with actual + budget
+- `<CODE>_monthly.csv` — per property, metrics down the side and months across
+  the top (a P&L-style monthly grid)
+- `PORTFOLIO_monthly.csv` — the three hotels combined (money summed, rates averaged)
+- `summary.txt` — months covered per property, and it **flags any month missing a
+  metric** — the fastest way to confirm everything is stored and spot gaps.
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
