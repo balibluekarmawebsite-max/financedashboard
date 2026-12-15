@@ -113,7 +113,19 @@ export interface LiveData {
   windowPeriods: string[]; // last 13 ISO periods
   currentPeriod: string; // human label, e.g. "November 2026"
   latestPeriod: string; // ISO
-  scope: (p: HotelCode | "ALL") => LiveScope;
+  /** Full month label for an ISO period, e.g. "September 2025". */
+  label: (isoPeriod: string) => string;
+  /**
+   * Metrics for a property (or ALL), anchored to `period` (defaults to the
+   * latest). The trend window is the 13 months ending at that period, so
+   * month-on-month and year-on-year comparisons follow the selected month.
+   */
+  scope: (p: HotelCode | "ALL", period?: string) => LiveScope;
+}
+
+/** Full month label for an ISO 'YYYY-MM-01' period, e.g. "September 2025". */
+export function periodLabel(iso: string): string {
+  return fullMonth(iso);
 }
 
 type Store = Record<string, Record<string, Partial<LiveMetrics>>>; // code → period → field → value
@@ -227,21 +239,30 @@ export async function fetchLiveData(): Promise<LiveData | null> {
     return out;
   };
 
-  const scope = (p: HotelCode | "ALL"): LiveScope => {
-    const forCodes = p === "ALL" ? codes : [p];
-    const at = (store: Store, period: string) => agg(store, forCodes, period);
+  // The 13 ISO periods ending at (and including) `anchor`.
+  const windowEndingAt = (anchor: string): string[] => {
+    const idx = periods.indexOf(anchor);
+    const end = idx === -1 ? periods.length : idx + 1;
+    return periods.slice(Math.max(0, end - 13), end);
+  };
 
-    const actualNow = { ...EMPTY, ...at(actual, latestPeriod) };
-    const budgetNow = at(budget, latestPeriod);
-    const lastYearNow = at(actual, priorYear(latestPeriod));
+  const scope = (p: HotelCode | "ALL", period?: string): LiveScope => {
+    const anchor = period && periods.includes(period) ? period : latestPeriod;
+    const win = windowEndingAt(anchor);
+    const forCodes = p === "ALL" ? codes : [p];
+    const at = (store: Store, per: string) => agg(store, forCodes, per);
+
+    const actualNow = { ...EMPTY, ...at(actual, anchor) };
+    const budgetNow = at(budget, anchor);
+    const lastYearNow = at(actual, priorYear(anchor));
 
     const trend = (k: LiveField): TrendPoint[] =>
-      windowPeriods.map((period) => ({
-        period,
-        month: monthLabel(period),
-        actual: at(actual, period)[k] ?? null,
-        budget: at(budget, period)[k] ?? null,
-        lastYear: at(actual, priorYear(period))[k] ?? null,
+      win.map((per) => ({
+        period: per,
+        month: monthLabel(per),
+        actual: at(actual, per)[k] ?? null,
+        budget: at(budget, per)[k] ?? null,
+        lastYear: at(actual, priorYear(per))[k] ?? null,
       }));
 
     return { actual: actualNow, budget: budgetNow, lastYear: lastYearNow, trend };
@@ -255,6 +276,7 @@ export async function fetchLiveData(): Promise<LiveData | null> {
     windowPeriods,
     currentPeriod: fullMonth(latestPeriod),
     latestPeriod,
+    label: fullMonth,
     scope,
   };
 }

@@ -15,6 +15,7 @@ import {
 } from "@/data/live-finance";
 import * as sample from "@/data/finance";
 import { useAuth } from "./auth-context";
+import { useDashboard } from "./dashboard-context";
 
 export interface FinanceHotel {
   code: HotelCode;
@@ -29,9 +30,12 @@ export interface FinanceApi {
   error: string | null;
   hotels: FinanceHotel[];
   uploads: LiveUpload[];
-  currentPeriod: string;
+  currentPeriod: string; // label of the month currently being viewed
   months: string[];
-  scope: (p: HotelCode | "ALL") => LiveScope;
+  periods: string[]; // ISO 'YYYY-MM-01' ascending, for the month picker (live only)
+  latestPeriod: string | null; // ISO of the newest available month
+  label: (iso: string) => string; // full month label for an ISO period
+  scope: (p: HotelCode | "ALL", period?: string) => LiveScope;
 }
 
 // Sample metrics carry costOfSales / payrollPct as RATIOS under names that live
@@ -79,13 +83,18 @@ function sampleApi(): FinanceApi {
     })),
     currentPeriod: sample.currentPeriod,
     months: sample.months,
+    periods: [],
+    latestPeriod: null,
+    label: (iso: string) => iso,
     // sample.scope returns a superset (full MonthMetrics); adapt cost fields to live semantics.
-    scope: adaptSampleScope,
+    // Sample data is a single snapshot, so the selected period is ignored.
+    scope: (p: HotelCode | "ALL", _period?: string) => adaptSampleScope(p),
   };
 }
 
 export function useFinance(): FinanceApi {
   const { demo } = useAuth();
+  const { selectedPeriod } = useDashboard();
   const q = useQuery({
     queryKey: ["live-finance"],
     queryFn: fetchLiveData,
@@ -106,15 +115,20 @@ export function useFinance(): FinanceApi {
   }
 
   const d = q.data;
+  // The month being viewed: the user's pick if it's a real period, else latest.
+  const viewing = selectedPeriod && d.periods.includes(selectedPeriod) ? selectedPeriod : d.latestPeriod;
   return {
     loading: false,
     live: true,
     error: null,
     hotels: d.hotels,
     uploads: d.uploads,
-    currentPeriod: d.currentPeriod,
+    currentPeriod: d.label(viewing),
     months: d.months,
-    scope: (p: HotelCode | "ALL") => d.scope(p),
+    periods: d.periods,
+    latestPeriod: d.latestPeriod,
+    label: d.label,
+    scope: (p: HotelCode | "ALL", period?: string) => d.scope(p, period ?? viewing),
   };
 }
 
