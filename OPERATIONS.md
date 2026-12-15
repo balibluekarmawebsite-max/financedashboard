@@ -130,6 +130,41 @@ It writes `export_<timestamp>/` containing:
 - `summary.txt` — months covered per property, and it **flags any month missing a
   metric** — the fastest way to confirm everything is stored and spot gaps.
 
+### 2.6 Full-fidelity capture (every P&L line item)
+
+The headline pipeline (2.1–2.3) stores 13 summary metrics. The **full-capture**
+pipeline stores *everything* — every labeled line of every department sheet
+(ROOMS, F&B, GALLERY, SPA, Wellness, OOD, A&G, S&M, POMEC, NON OP) and the
+consolidation, with all value columns (actual, budget, variance, last month,
+last year, YTD actual, YTD budget). ~620 line items per property per month.
+
+One-time setup: run `supabase/migrations/0005_line_items.sql` in Supabase → SQL
+Editor (creates the `line_items` table).
+
+Load a month's P&L workbooks into full capture:
+
+```bash
+cd services/parser
+SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
+python load_line_items.py --url "$SUPABASE_URL" ~/finance-months/2026-10
+```
+
+- It detects the hotel (from the filename, incl. legacy BKD* names) and the
+  reporting month (from the "Accounting Period" banner) automatically.
+- Idempotent per (hotel, month) — safe to re-run.
+- Preview first with `--dry-run` (reads and counts, writes nothing).
+- Point it at your whole archive of P&L files to back-fill all history at once.
+
+Extraction is layout-aware (it reads each sheet's header row, not fixed cell
+positions), so it handles per-property differences — e.g. BKU splitting SPA and
+Wellness into separate lines, which the 13-metric loader dropped. To preview one
+file's capture as CSV without touching the database:
+
+```bash
+python extract_full.py "path/to/<hotel> P&L <month>.xlsx" out.csv
+```
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
