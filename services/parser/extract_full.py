@@ -19,8 +19,13 @@ differences (e.g. BKU splits SPA and Wellness into separate lines):
 Validated against BKU October 2026: F&B total 544,977,240, SPA total
 132,876,935, consolidation total revenue 1,795,763,987 — all exact.
 
-Input workbooks are untrusted data: this module only hands their path to openpyxl
-(which never executes file content) and never imports from their directory.
+Both modern (.xlsx/.xlsm) and legacy (.xls) workbooks are supported: a small
+reader normalises either into the same row-of-values shape, so the layout logic
+below is format-agnostic. openpyxl reads the modern formats, xlrd the old .xls.
+
+Input workbooks are untrusted data: this module only hands their path to
+openpyxl / xlrd (neither executes file content) and never imports from their
+directory.
 """
 from __future__ import annotations
 
@@ -97,6 +102,40 @@ def _parse_header(cells):
     return valcols, desc
 
 
+def _read_xlsx(path: str) -> list[tuple[str, list[list]]]:
+    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+    try:
+        return [
+            (ws.title, [list(r) for r in ws.iter_rows(values_only=True)])
+            for ws in wb.worksheets
+        ]
+    finally:
+        wb.close()
+
+
+def _read_xls(path: str) -> list[tuple[str, list[list]]]:
+    import xlrd  # only needed for legacy .xls; keep the import local
+
+    book = xlrd.open_workbook(path)
+    try:
+        return [
+            (sh.name, [list(sh.row_values(r)) for r in range(sh.nrows)])
+            for sh in book.sheets()
+        ]
+    finally:
+        book.release_resources()
+
+
+def read_workbook(path: str) -> list[tuple[str, list[list]]]:
+    """Normalise any supported workbook to [(sheet_title, [row_values, ...]), ...].
+
+    Each row is a list of cell values (str / float / None) in column order — the
+    same shape openpyxl's values_only rows have — so the extraction logic works
+    the same whether the source is a modern .xlsx/.xlsm or a legacy .xls.
+    """
+    return _read_xls(path) if path.lower().endswith(".xls") else _read_xlsx(path)
+
+
 def detect_period(path: str) -> str | None:
     """Return ISO 'YYYY-MM-01' for the reporting month.
 
@@ -106,60 +145,51 @@ def detect_period(path: str) -> str | None:
     """
     from collections import Counter
 
-    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     found: Counter[str] = Counter()
-    try:
-        for ws in wb.worksheets:
-            if ws.title in SKIP_SHEETS:
-                continue
-            for row in ws.iter_rows(min_row=1, max_row=8, values_only=True):
-                for cell in row:
-                    t = _txt(cell).upper()
-                    if "ACCOUNTING PERIOD" in t:
-                        m = re.search(
-                            r"(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+(\d{4})",
-                            t,
-                        )
-                        if m:
-                            found[f"{int(m.group(2)):04d}-{_MONTHS[m.group(1)]:02d}-01"] += 1
-    finally:
-        wb.close()
+    for title, rows in read_workbook(path):
+        if title in SKIP_SHEETS:
+            continue
+        for row in rows[:8]:  # banner sits at the top of each sheet
+            for cell in row:
+                t = _txt(cell).upper()
+                if "ACCOUNTING PERIOD" in t:
+                    m = re.search(
+                        r"(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+(\d{4})",
+                        t,
+                    )
+                    if m:
+                        found[f"{int(m.group(2)):04d}-{_MONTHS[m.group(1)]:02d}-01"] += 1
     return found.most_common(1)[0][0] if found else None
 
 
 def extract_line_items(path: str) -> list[LineItem]:
     """Every labeled line item across every value sheet in the workbook."""
-    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     out: list[LineItem] = []
-    try:
-        for ws in wb.worksheets:
-            if ws.title in SKIP_SHEETS:
+    for title, rows in read_workbook(path):
+        if title in SKIP_SHEETS:
+            continue
+        valcols: dict[int, str] = {}
+        desc = None
+        section = ""
+        for r_idx, cells in enumerate(rows, start=1):
+            if _is_header(cells):
+                valcols, desc = _parse_header(cells)
+                section = ""
                 continue
-            valcols: dict[int, str] = {}
-            desc = None
-            section = ""
-            for r_idx, row in enumerate(ws.iter_rows(values_only=True), start=1):
-                cells = list(row)
-                if _is_header(cells):
-                    valcols, desc = _parse_header(cells)
-                    section = ""
-                    continue
-                if desc is None or desc >= len(cells):
-                    continue
-                label = _txt(cells[desc])
-                if not label:
-                    continue
-                vals = {
-                    f: _num(cells[i])
-                    for i, f in valcols.items()
-                    if i < len(cells) and _num(cells[i]) is not None
-                }
-                if not vals:  # label, no numbers → section header
-                    section = label
-                    continue
-                out.append(LineItem(ws.title, section, label, r_idx, vals))
-    finally:
-        wb.close()
+            if desc is None or desc >= len(cells):
+                continue
+            label = _txt(cells[desc])
+            if not label:
+                continue
+            vals = {
+                f: _num(cells[i])
+                for i, f in valcols.items()
+                if i < len(cells) and _num(cells[i]) is not None
+            }
+            if not vals:  # label, no numbers → section header
+                section = label
+                continue
+            out.append(LineItem(title, section, label, r_idx, vals))
     return out
 
 

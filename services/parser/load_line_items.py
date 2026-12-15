@@ -102,6 +102,11 @@ def gather(paths: list[str]) -> list[str]:
     return sorted(files)
 
 
+def _ext_rank(name: str) -> int:
+    # Prefer the modern format when the same month exists twice.
+    return 1 if name.lower().endswith((".xlsx", ".xlsm")) else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("paths", nargs="+", help="P&L workbook(s) or folder(s)")
@@ -112,7 +117,8 @@ def main(argv=None):
     supa = Supa(args.url, dry=args.dry_run)
     id_by_code = {} if args.dry_run else supa.hotels()
 
-    total = 0
+    # Pass 1 — read every workbook; collect one candidate per file.
+    candidates: list[dict] = []
     errors = 0
     for path in gather(args.paths):
         name = os.path.basename(path)
@@ -130,10 +136,34 @@ def main(argv=None):
             errors += 1
             print(f"ERR  {name}: {type(e).__name__}: {str(e)[:160]}")
             continue
-        hotel_id = id_by_code.get(code, f"<{code}>")
         if not items:
             print(f"SKIP {name}: no line items extracted")
             continue
+        candidates.append(
+            {"code": code, "period": period, "name": name, "items": items,
+             "score": (len(items), _ext_rank(name))}
+        )
+
+    # Pass 2 — one winner per (hotel, month); a whole month is deleted then
+    # reinserted, so two files for one month must not both load.
+    best: dict[tuple[str, str], dict] = {}
+    for c in candidates:
+        key = (c["code"], c["period"])
+        if key not in best or c["score"] > best[key]["score"]:
+            if key in best:
+                print(f"DUP  {c['code']} {c['period']}: keeping richer file, "
+                      f"dropping {best[key]['name']}")
+            best[key] = c
+        else:
+            print(f"DUP  {c['code']} {c['period']}: dropping {c['name']} "
+                  f"(kept {best[key]['name']})")
+
+    # Pass 3 — load the winners.
+    total = 0
+    for key in sorted(best):
+        c = best[key]
+        code, period = key
+        hotel_id = id_by_code.get(code, f"<{code}>")
         rows = [
             {
                 "hotel_id": hotel_id, "period": period,
@@ -141,18 +171,19 @@ def main(argv=None):
                 "line_item": it.line_item, "row_index": it.row_index,
                 **{f: it.values.get(f) for f in VALUE_FIELDS},
             }
-            for it in items
+            for it in c["items"]
         ]
         if args.dry_run:
-            print(f"DRY  {code} {period}: would load {len(rows)} line items from {name}")
+            print(f"DRY  {code} {period}: would load {len(rows)} line items from {c['name']}")
         else:
             supa.delete_month(hotel_id, period)
             supa.insert(rows)
-            print(f"OK   {code} {period}: loaded {len(rows)} line items from {name}")
+            print(f"OK   {code} {period}: loaded {len(rows)} line items from {c['name']}")
         total += len(rows)
 
     tail = f" ({errors} file(s) errored)" if errors else ""
-    print(f"\n{'Would load' if args.dry_run else 'Loaded'} {total} line items.{tail}")
+    print(f"\n{len(best)} hotel-months. "
+          f"{'Would load' if args.dry_run else 'Loaded'} {total} line items.{tail}")
 
 
 if __name__ == "__main__":
