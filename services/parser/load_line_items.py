@@ -78,15 +78,26 @@ class Supa:
             self._req("POST", "line_items", rows[i:i + 500], prefer="return=minimal")
 
 
+def _usable(name: str) -> bool:
+    # Real workbook, not a macOS resource fork (._foo) or a lock/temp file (~$foo).
+    return (
+        name.lower().endswith(_EXTS)
+        and not name.startswith("~")
+        and not name.startswith("._")
+    )
+
+
 def gather(paths: list[str]) -> list[str]:
     files: list[str] = []
     for p in paths:
         if os.path.isdir(p):
-            for root, _, names in os.walk(p):
+            for root, dirs, names in os.walk(p):
+                # Don't descend into macOS metadata folders.
+                dirs[:] = [d for d in dirs if d != "__MACOSX"]
                 for n in names:
-                    if n.lower().endswith(_EXTS) and not n.startswith("~"):
+                    if _usable(n):
                         files.append(os.path.join(root, n))
-        elif p.lower().endswith(_EXTS):
+        elif _usable(os.path.basename(p)):
             files.append(p)
     return sorted(files)
 
@@ -102,18 +113,24 @@ def main(argv=None):
     id_by_code = {} if args.dry_run else supa.hotels()
 
     total = 0
+    errors = 0
     for path in gather(args.paths):
         name = os.path.basename(path)
         code = detect_code(name)
-        period = detect_period(path)
         if not code:
             print(f"SKIP {name}: could not detect hotel code")
             continue
-        if not period:
-            print(f"SKIP {name}: could not detect accounting period")
+        try:
+            period = detect_period(path)
+            if not period:
+                print(f"SKIP {name}: could not detect accounting period")
+                continue
+            items = extract_line_items(path)
+        except Exception as e:  # keep the batch going; report the bad file
+            errors += 1
+            print(f"ERR  {name}: {type(e).__name__}: {str(e)[:160]}")
             continue
         hotel_id = id_by_code.get(code, f"<{code}>")
-        items = extract_line_items(path)
         if not items:
             print(f"SKIP {name}: no line items extracted")
             continue
@@ -134,7 +151,8 @@ def main(argv=None):
             print(f"OK   {code} {period}: loaded {len(rows)} line items from {name}")
         total += len(rows)
 
-    print(f"\n{'Would load' if args.dry_run else 'Loaded'} {total} line items.")
+    tail = f" ({errors} file(s) errored)" if errors else ""
+    print(f"\n{'Would load' if args.dry_run else 'Loaded'} {total} line items.{tail}")
 
 
 if __name__ == "__main__":
