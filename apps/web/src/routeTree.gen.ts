@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as AuditRouteImport } from './routes/audit'
+import { Route as BalanceSheetRouteImport } from './routes/balance-sheet'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as PnlRouteImport } from './routes/pnl'
 import { Route as PropertiesRouteImport } from './routes/properties'
@@ -31,6 +32,11 @@ const AskRoute = AskRouteImport.update({
 const AuditRoute = AuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BalanceSheetRoute = BalanceSheetRouteImport.update({
+  id: '/balance-sheet',
+  path: '/balance-sheet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BudgetRoute = BudgetRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
+  '/balance-sheet': typeof BalanceSheetRoute
   '/budget': typeof BudgetRoute
   '/pnl': typeof PnlRoute
   '/properties': typeof PropertiesRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
+  '/balance-sheet': typeof BalanceSheetRoute
   '/budget': typeof BudgetRoute
   '/pnl': typeof PnlRoute
   '/properties': typeof PropertiesRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/audit': typeof AuditRoute
+  '/balance-sheet': typeof BalanceSheetRoute
   '/budget': typeof BudgetRoute
   '/pnl': typeof PnlRoute
   '/properties': typeof PropertiesRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/audit'
+    | '/balance-sheet'
     | '/budget'
     | '/pnl'
     | '/properties'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/audit'
+    | '/balance-sheet'
     | '/budget'
     | '/pnl'
     | '/properties'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/audit'
+    | '/balance-sheet'
     | '/budget'
     | '/pnl'
     | '/properties'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AskRoute: typeof AskRoute
   AuditRoute: typeof AuditRoute
+  BalanceSheetRoute: typeof BalanceSheetRoute
   BudgetRoute: typeof BudgetRoute
   PnlRoute: typeof PnlRoute
   PropertiesRoute: typeof PropertiesRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/balance-sheet': {
+      id: '/balance-sheet'
+      path: '/balance-sheet'
+      fullPath: '/balance-sheet'
+      preLoaderRoute: typeof BalanceSheetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/budget': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AskRoute: AskRoute,
   AuditRoute: AuditRoute,
+  BalanceSheetRoute: BalanceSheetRoute,
   BudgetRoute: BudgetRoute,
   PnlRoute: PnlRoute,
   PropertiesRoute: PropertiesRoute,

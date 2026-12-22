@@ -179,6 +179,51 @@ download are the same format. It is a faithful **data** copy, not a pixel clone:
 the original file's derived % columns, formulas and styling are not stored, so
 they are not reproduced.
 
+### 2.8 Balance Sheet capture
+
+The monthly reporting pack is two files: the P&L (above) **and** a Balance
+Sheet workbook. The Balance Sheet is a separate statement with its own pipeline.
+
+A Balance Sheet workbook is built from one input hub and two derived layers:
+
+```
+Macro (COA trial balance)  ->  Sched A.1..A.23 (grouped detail)  ->  BS-Rp / BS-US$ (the statement)
+```
+
+Only **Macro** is real input — a chart-of-accounts trial balance (COA code,
+description, Current Month, Last Month, Last Year). The schedules and the
+two-sided statement are all formulas off Macro. We store the computed values of
+all three layers so the statement, its schedules and the accounts can be shown
+and re-exported without the source file.
+
+One-time setup: run `supabase/migrations/0006_balance_sheet.sql` in Supabase →
+SQL Editor (creates `bs_lines`, `bs_schedule_items`, `bs_accounts`).
+
+Load a month's Balance Sheet workbooks:
+
+```bash
+cd services/parser
+SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
+python load_balance_sheet.py --url "$SUPABASE_URL" ~/finance-months/2026-11
+```
+
+- Detects hotel + month automatically; idempotent per (hotel, month).
+- Point it at a mixed folder — files that are not Balance Sheets (e.g. P&L
+  workbooks) extract nothing and are skipped.
+- Preview with `--dry-run`. Back-fill history by pointing it at your archive.
+
+View it in the dashboard under **Balance Sheet** (property tabs, IDR/USD toggle,
+a balance check, and the 23 schedules as drill-downs), and click **Excel** to
+download `<CODE>_BalanceSheet_<YYYY-MM>.xlsx` — BS-Rp, BS-US$, all schedules and
+the Macro tab, re-ingestible by `load_balance_sheet.py`.
+
+To preview one file's capture without touching the database:
+
+```bash
+python extract_bs.py "path/to/<hotel> Balance Sheet <month>.xlsx"
+```
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
