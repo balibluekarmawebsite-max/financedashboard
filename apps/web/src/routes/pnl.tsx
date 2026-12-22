@@ -1,12 +1,15 @@
 import { Fragment, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, TableProperties } from "lucide-react";
+import { Download, Loader2, TableProperties } from "lucide-react";
+import { toast } from "sonner";
 import { idr } from "@/lib/finance-format";
 import { useFinance, type HotelCode } from "@/components/fin/finance-data";
 import { useDashboard } from "@/components/fin/dashboard-context";
 import { fetchPnl, deptRank, type PnlLine } from "@/data/live-pnl";
+import { exportHotelMonthXlsx } from "@/lib/pnl-export";
 import { PageHeader } from "@/components/fin/panel";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +97,7 @@ function FullPnl() {
   const d = useDashboard();
 
   const [hotel, setHotel] = useState<HotelCode>(() => (d.property !== "ALL" ? d.property : "BKS"));
+  const [downloading, setDownloading] = useState(false);
 
   const viewing = d.selectedPeriod && fin.periods.includes(d.selectedPeriod) ? d.selectedPeriod : fin.latestPeriod;
 
@@ -126,12 +130,33 @@ function FullPnl() {
     (a, b) => deptRank(a[0]) - deptRank(b[0]) || a[0].localeCompare(b[0]),
   );
 
+  async function handleDownload() {
+    if (!viewing || lines.length === 0) return;
+    setDownloading(true);
+    try {
+      await exportHotelMonthXlsx(hotel, nameOf(hotel), viewing, fin.currentPeriod, lines);
+      toast.success(`Downloaded ${hotel} · ${fin.currentPeriod}`);
+    } catch (e) {
+      toast.error(`Export failed: ${String((e as Error).message ?? e)}`);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  const canDownload = fin.live && !q.isLoading && lines.length > 0;
+
   return (
     <>
       <PageHeader
         eyebrow={`Full P&L · ${fin.currentPeriod}`}
         title="Complete profit & loss"
         subtitle="Every line of every department, exactly as captured from the monthly workbook — with actual, budget, variance, last month, last year and year-to-date. Pick a property below; change the month from the bar above."
+        action={
+          <Button size="sm" onClick={handleDownload} disabled={!canDownload || downloading}>
+            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Excel
+          </Button>
+        }
       />
 
       {!fin.live ? (

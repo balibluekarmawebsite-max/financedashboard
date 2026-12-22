@@ -165,6 +165,20 @@ file's capture as CSV without touching the database:
 python extract_full.py "path/to/<hotel> P&L <month>.xlsx" out.csv
 ```
 
+### 2.7 Download a month back out (from the dashboard)
+
+Open **Full P&L** in the sidebar, pick a property tab and a month, then click
+**Excel**. It downloads `<CODE>_PnL_<YYYY-MM>.xlsx` — one worksheet per
+department (the original tab names), the "Accounting Period" banner, and the
+same column headers (DESCRIPTION, ACTUAL, BUDGET, VARIANCE, LAST MONTH, LAST
+YEAR, YTD ACTUAL, YTD BUDGET), every line in order.
+
+Because the banner and headers match what the loader reads, a downloaded file
+can be re-ingested by `load_line_items.py` with no data loss — upload and
+download are the same format. It is a faithful **data** copy, not a pixel clone:
+the original file's derived % columns, formulas and styling are not stored, so
+they are not reproduced.
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
