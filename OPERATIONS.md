@@ -145,10 +145,15 @@ Load a month's P&L workbooks into full capture:
 
 ```bash
 cd services/parser
-SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+source .venv/bin/activate
 SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
-python load_line_items.py --url "$SUPABASE_URL" ~/finance-months/2026-10
+python load_line_items.py --url https://bmawlazbqdmkzrbcfxty.supabase.co ~/finance-months/2026-10
 ```
+
+(Pass the URL literally to `--url`. Don't write `--url "$SUPABASE_URL"` on the
+same line as an inline `SUPABASE_URL=…` — the shell expands `$SUPABASE_URL`
+before the assignment applies, so `--url` ends up empty. The `SUPABASE_KEY=…`
+prefix is fine because the script reads it from the environment.)
 
 - It detects the hotel (from the filename, incl. legacy BKD* names) and the
   reporting month (from the "Accounting Period" banner) automatically.
@@ -203,9 +208,9 @@ Load a month's Balance Sheet workbooks:
 
 ```bash
 cd services/parser
-SUPABASE_URL=https://bmawlazbqdmkzrbcfxty.supabase.co \
+source .venv/bin/activate
 SUPABASE_KEY=sb_secret_YOUR_SERVICE_KEY \
-python load_balance_sheet.py --url "$SUPABASE_URL" ~/finance-months/2026-11
+python load_balance_sheet.py --url https://bmawlazbqdmkzrbcfxty.supabase.co ~/finance-files/balance-sheets
 ```
 
 - Detects hotel + month automatically; idempotent per (hotel, month).
