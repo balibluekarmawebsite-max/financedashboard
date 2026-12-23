@@ -231,16 +231,20 @@ python extract_bs.py "path/to/<hotel> Balance Sheet <month>.xlsx"
 
 ### 2.9 VHP scraper ingestion API (automated monthly pull)
 
-Instead of loading Excel files by hand, your VHP scraper can **POST each month's
-numbers straight into the dashboard** via the `ingest` Edge Function. One POST
-per (hotel, month, dataset); it writes the same tables the loaders do, idempotently.
+Instead of loading Excel files by hand, your VHP scraper (ScraperV2) **POSTs the
+raw monthly CSV straight to the dashboard** via the `ingest` Edge Function, which
+parses and stores it. One POST per (property, statement, month).
 
-- Endpoint: `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
-- Auth: header `X-API-Key: <INGEST_API_KEY>` (the scraper's only secret).
-- Datasets: `pnl` → `line_items`; `balance_sheet` → `bs_lines`/`bs_schedule_items`/`bs_accounts`.
-- Full contract, field tables and `curl` examples: `supabase/functions/ingest/README.md`.
+- Endpoint (POST + GET): `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
+- Auth: `Authorization: Bearer <INGEST_API_KEY>` — one bearer token you issue.
+- POST body: `{ property, statement, period, tab, csv }` — `csv` is the source of
+  truth; the function parses it. `pnl` (CONSILIDATION (IDR)) → `line_items` is
+  wired; `balance_sheet`/`cash_flow` are added when a sample CSV arrives.
+- Idempotent: a re-POST replaces that month's rows for the tab (latest wins).
+- Verify a month: `GET …/ingest?property=BKV&statement=pnl&year=2026&month=11`.
+- Full contract, column map and responses: `supabase/functions/ingest/README.md`.
 
-One-time deploy (the API key is the gate, so deploy without the JWT check):
+One-time deploy (the bearer token is the gate, so deploy without the JWT check):
 
 ```bash
 export INGEST_API_KEY="$(openssl rand -hex 32)"

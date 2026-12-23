@@ -1,127 +1,93 @@
-# Ingestion API (`ingest`) — the endpoint your VHP scraper posts to
+# Ingestion API (`ingest`) — the endpoint ScraperV2 posts to
 
-Your scraper pulls each month's numbers out of VHP and **POSTs them here as
-JSON**. The function authenticates with an API key, validates the payload, and
-writes it into the dashboard tables. Once a month is ingested it shows on the
-dashboard immediately, and the **Download** buttons regenerate the styled Excel
-— so one POST feeds both the dashboard and the workbook.
+The scraper pulls each property's monthly statement out of VHP and **POSTs the
+raw CSV, untouched**. This function parses it and stores it, so one POST feeds
+both the dashboard and the Excel download. One POST per **property × statement ×
+month**.
 
-- **Endpoint:** `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
-- **Method:** `POST`
-- **Auth header:** `X-API-Key: <INGEST_API_KEY>`
+- **Endpoint (use this exact URL for POST and GET):**
+  `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
+- **Auth:** `Authorization: Bearer <token>` (or `X-API-Key: <token>`) — one
+  bearer token, checked constant-time against the `INGEST_API_KEY` secret.
 - **Content-Type:** `application/json`
-- **One call = one hotel + one month + one dataset.** Loop in the scraper.
-- **Idempotent:** re-posting a month replaces it (delete-then-insert), so a
-  re-run or a correction is always safe.
 
-## Auth
+## POST — ingest one statement
 
-The scraper holds a single secret, the **ingest API key** — never the Supabase
-service key. Set it once (see Deploy) and send it on every request as
-`X-API-Key`. A missing/wrong key gets `401`.
-
-## Common fields (every request)
-
-| field     | type   | notes                                                        |
-|-----------|--------|-------------------------------------------------------------|
-| `hotel`   | string | `BKS`, `BKU`, `BKV` (legacy `BKDS`/`BKDU`/`BKDV` accepted).  |
-| `period`  | string | `"YYYY-MM"` (e.g. `"2026-12"`). Stored as the 1st of month.  |
-| `dataset` | string | `"pnl"` or `"balance_sheet"`.                                |
-
-## Dataset `pnl` → `line_items`
-
-Add a `rows` array. One object per P&L line (every department sheet + the
-consolidation). Only `sheet`, `line_item`, `row_index` are required; every value
-is optional and may be `null`, a number, or a numeric string (`"1,234"` is fine).
-
-| field        | type    | →  column      |
-|--------------|---------|----------------|
-| `sheet`      | string  | `sheet`        | e.g. `"F&B"`, `"ROOMS"`, `"CONSILIDATION (IDR)"`
-| `section`    | string? | `section`      | section header above the line (optional)
-| `line_item`  | string  | `line_item`    | the row label, verbatim
-| `row_index`  | integer | `row_index`    | source row number — keeps order + uniqueness
-| `actual`     | number? | `actual`       |
-| `budget`     | number? | `budget`       |
-| `variance`   | number? | `variance`     |
-| `last_month` | number? | `last_month`   |
-| `last_year`  | number? | `last_year`    |
-| `ytd_actual` | number? | `ytd_actual`   |
-| `ytd_budget` | number? | `ytd_budget`   |
-
-```bash
-curl -sS -X POST "https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest" \
-  -H "X-API-Key: $INGEST_API_KEY" -H "Content-Type: application/json" \
-  --data '{
-    "hotel": "BKS", "period": "2026-12", "dataset": "pnl",
-    "rows": [
-      { "sheet": "F&B", "section": "REVENUE", "line_item": "Food Revenue",
-        "row_index": 12, "actual": 123456, "budget": 130000, "variance": -6544,
-        "last_month": 120000, "last_year": 110000,
-        "ytd_actual": 1200000, "ytd_budget": 1300000 }
-    ]
-  }'
-# -> { "ok": true, "hotel": "BKS", "period": "2026-12-01", "dataset": "pnl",
-#      "loaded": { "line_items": 1 } }
+```json
+{
+  "property": "BKV",                 // BKDS->Seminyak(BKS), BKDU->Ubud(BKU), BKV/BKDV->Village
+  "statement": "pnl",                // pnl (wired) | balance_sheet | cash_flow (send a sample)
+  "period": { "label": "NOVEMBER 2026", "year": 2026, "month": 11 },
+  "currency": "IDR",
+  "tab": "CONSILIDATION (IDR)",
+  "format": "csv",
+  "csv": "<raw CSV text — the source of truth>"
+}
 ```
 
-## Dataset `balance_sheet` → `bs_lines` / `bs_schedule_items` / `bs_accounts`
+- `csv` is parsed server-side; everything else is routing/metadata.
+- `period` is best-effort. If absent/partial, it's read from the CSV
+  `Accounting Period: <MONTH> <YEAR>` header. `month` is 1–12.
+- `property` accepts the legacy VHP tokens (`BKDS`/`BKDU`/`BKDV`) and the
+  canonical codes (`BKS`/`BKU`/`BKV`).
 
-Instead of `rows`, send up to three arrays (mirrors the workbook's three layers).
-Send at least `statement` and/or `accounts`.
+### P&L parsing (`statement: "pnl"`, tab `CONSILIDATION (IDR)`)
 
-**`statement[]`** (the two-sided BS-Rp / BS-US$):
-`currency` (`"IDR"`/`"USD"`), `side` (`"asset"`/`"liability"`), `section?`,
-`line_item`, `sch_ref?` (e.g. `"A.1"`), `row_index`, `this_month?`,
-`last_month?`, `is_total?`.
+The 26-column consolidation layout is parsed to `line_items`:
 
-**`schedules[]`** (A.1 … A.23 detail):
-`schedule` (e.g. `"A.1"`), `schedule_title?`, `section?`, `line_item`,
-`row_index`, `current_month?`, `last_month?`, `is_total?`.
+| CSV col | → | CSV col | → |
+|---|---|---|---|
+| 1 ACTUAL | `actual` | 9 LAST YEAR | `last_year` |
+| 3 BUDGET | `budget` | 13 SECTION header | sets `section` |
+| 5 VARIANCE | `variance` | 14 LINE label | `line_item` |
+| 7 LAST MONTH | `last_month` | 15 YTD ACTUAL | `ytd_actual` |
+|  |  | 17 YTD BUDGET | `ytd_budget` |
 
-**`accounts[]`** (the Macro COA trial balance — the real input layer):
-`coa_group?`, `coa_code?`, `description?`, `row_index`, `current_month?`,
-`last_month?`, `last_year?`.
+- Row 0 (title/period/created banner) is skipped. A row with col 13 set is a
+  section header (sets context); a row with col 14 set is a line/total. Blank
+  spacer rows are skipped. Numbers: commas/spaces stripped, `(x)` → −x,
+  `#REF!`/blank → null. The statistics block (Room Count, Occupancy, ADR,
+  RevPar) is kept as line items (values are counts/ratios, stored as given).
+- `row_index` = the CSV source row number (keeps order + uniqueness).
 
-```bash
-curl -sS -X POST ".../functions/v1/ingest" \
-  -H "X-API-Key: $INGEST_API_KEY" -H "Content-Type: application/json" \
-  --data '{
-    "hotel": "BKS", "period": "2026-12", "dataset": "balance_sheet",
-    "statement": [ { "currency":"IDR","side":"asset","section":"1. CURRENT ASSETS",
-                     "line_item":"Cash And Bank","sch_ref":"A.1","row_index":10,
-                     "this_month":2797018728,"last_month":3578347373 } ],
-    "schedules": [ { "schedule":"A.1","schedule_title":"CASH & BANK",
-                     "line_item":"Cash in Hand","row_index":12,"current_month":5000000 } ],
-    "accounts":  [ { "coa_group":"0110 - CASH & BANK","coa_code":"110-10-001",
-                     "description":"Cash in Hand","row_index":12,"current_month":5000000 } ]
-  }'
+### Balance Sheet / Cash Flow
+
+Transport is identical; the layouts differ. Send **one real sample CSV** for
+each and the parser is added — until then those POSTs return `422` (the scraper
+won't retry).
+
+### Idempotency — REPLACE, latest wins
+
+A re-POST for the same `(property, statement, month)` **replaces** that month's
+rows for the tab (delete-then-insert), so restatements overwrite cleanly rather
+than append.
+
+### POST responses
+
+- `200 { ok:true, property, statement, period:{year,month}, tab, rows:N }`
+- `400` bad property/period, or no line items found in the CSV — **no retry**.
+- `401` missing/invalid bearer token.
+- `413` payload over 12 MB.
+- `422` statement not wired yet (balance_sheet/cash_flow) — **no retry**.
+- `500` server/database error — **retry with backoff**.
+
+## GET — verify a month landed
+
 ```
-
-## Responses
-
-- `200 { ok: true, hotel, period, dataset, loaded: { <table>: <count> } }`
-- `400` bad hotel / period / dataset, or a row missing a required field (the
-  message names the row).
-- `401` missing/invalid API key.
-- `413` payload over 8 MB, or an array over its row cap.
-- `500` server/database error (the message is included).
+GET .../functions/v1/ingest?property=BKV&statement=pnl&year=2026&month=11
+Authorization: Bearer <token>
+→ { ok:true, property:"BKV", statement:"pnl", period:{year:2026,month:11},
+    rowCount: 163, updatedAt: "2026-12-23T04:07:12.123Z" }
+```
 
 ## Deploy / configure (one time)
 
 ```bash
-# 1) pick a strong key (don't paste it into chat — keep it on your machine)
-export INGEST_API_KEY="$(openssl rand -hex 32)"
-
-# 2) store it as a Function secret
+export INGEST_API_KEY="$(openssl rand -hex 32)"      # the bearer token; keep it off chat
 supabase secrets set INGEST_API_KEY="$INGEST_API_KEY" --project-ref bmawlazbqdmkzrbcfxty
-
-# 3) deploy the function WITHOUT the JWT gate (the API key is the gate)
 supabase functions deploy ingest --no-verify-jwt --project-ref bmawlazbqdmkzrbcfxty
 ```
 
-Then give `INGEST_API_KEY` to the scraper (as an env var on the scraper host).
-Rotate anytime by repeating steps 1–2; the old key stops working immediately.
-
-> The field names above mirror the database columns exactly. If your scraper's
-> native output uses different names/shapes, send one real sample and a thin
-> adapter is added here — the endpoint, auth and storage stay the same.
+Give the scraper the **endpoint URL** above and the **bearer token**
+(`INGEST_API_KEY`) as an env var on the scraper host. Rotate anytime by
+re-running the first two commands; the old token stops working immediately.
