@@ -229,6 +229,31 @@ To preview one file's capture without touching the database:
 python extract_bs.py "path/to/<hotel> Balance Sheet <month>.xlsx"
 ```
 
+### 2.9 VHP scraper ingestion API (automated monthly pull)
+
+Instead of loading Excel files by hand, your VHP scraper can **POST each month's
+numbers straight into the dashboard** via the `ingest` Edge Function. One POST
+per (hotel, month, dataset); it writes the same tables the loaders do, idempotently.
+
+- Endpoint: `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
+- Auth: header `X-API-Key: <INGEST_API_KEY>` (the scraper's only secret).
+- Datasets: `pnl` → `line_items`; `balance_sheet` → `bs_lines`/`bs_schedule_items`/`bs_accounts`.
+- Full contract, field tables and `curl` examples: `supabase/functions/ingest/README.md`.
+
+One-time deploy (the API key is the gate, so deploy without the JWT check):
+
+```bash
+export INGEST_API_KEY="$(openssl rand -hex 32)"
+supabase secrets set INGEST_API_KEY="$INGEST_API_KEY" --project-ref bmawlazbqdmkzrbcfxty
+supabase functions deploy ingest --no-verify-jwt --project-ref bmawlazbqdmkzrbcfxty
+```
+
+Give `INGEST_API_KEY` to the scraper host as an env var (never commit it, never
+paste it in chat). Rotate anytime by re-running the first two commands. Once a
+month is ingested it appears on the dashboard and the **Download** buttons
+regenerate the styled Excel — so the scraper feeds both the dashboard and the
+workbook from one call.
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
