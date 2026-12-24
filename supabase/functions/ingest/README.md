@@ -65,9 +65,16 @@ the month's `uploads` row, which cascades its previous `metrics` and any audit
 
 ### Balance Sheet / Cash Flow
 
-Transport is identical; the layouts differ. Send **one real sample CSV** for
-each and the parser is added — until then those POSTs return `422` (the scraper
-won't retry).
+Transport is identical; the layouts differ. Until a layout is wired, those POSTs
+return `422` (the scraper won't retry).
+
+**Inspect mode (read-only, for mapping a new layout).** POST the statement with
+`"inspect": true` in the body (or add `?inspect=1`). The function parses the CSV
+and returns a `preview` — where the key header words (`THIS MONTH`, `CURRENT
+MONTH`, `DESCRIPTION`, `COA`, …) sit, plus the non-empty cells of the first ~70
+rows — and **stores nothing**: `{ ok:true, inspected:true, stored:false,
+preview }`. This is how a new statement's columns get mapped before the real
+parser is added. Works for any statement.
 
 ### Idempotency — REPLACE, latest wins
 

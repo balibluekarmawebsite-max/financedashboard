@@ -184,6 +184,33 @@ function deriveMetrics(items: PnlRow[]): Record<string, number> {
   return m;
 }
 
+// Inspect helper: a compact, read-only view of a parsed CSV grid — where the key
+// header words sit, and the non-empty cells of the first rows — enough to map a
+// new statement's columns without storing anything.
+function previewGrid(grid: string[][]): unknown {
+  const needles = ["THIS MONTH", "CURRENT MONTH", "LAST MONTH", "LAST YEAR", "DESCRIPTION", "COA", "SCH"];
+  const headerHits: Record<string, { row: number; col: number }[]> = {};
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < grid[r].length; c++) {
+      const v = String(grid[r][c] ?? "").toUpperCase();
+      if (!v) continue;
+      for (const nd of needles) if (v.includes(nd)) (headerHits[nd] ??= []).push({ row: r, col: c });
+    }
+  }
+  const rows: { r: number; cells: Record<number, string> }[] = [];
+  const maxR = Math.min(grid.length, 70);
+  for (let r = 0; r < maxR; r++) {
+    const cells: Record<number, string> = {};
+    const row = grid[r] ?? [];
+    for (let c = 0; c < Math.min(row.length, 32); c++) {
+      const v = String(row[c] ?? "").trim();
+      if (v) cells[c] = v.slice(0, 48);
+    }
+    rows.push({ r, cells });
+  }
+  return { totalRows: grid.length, maxCols: grid.reduce((m, r) => Math.max(m, r.length), 0), headerHits, rows };
+}
+
 async function chunkInsert(supa: any, table: string, rows: any[]): Promise<string | null> {
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await supa.from(table).insert(rows.slice(i, i + 500));
@@ -245,6 +272,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
   if (!body || typeof body !== "object") return json({ error: "Body must be a JSON object." }, 400);
+  const inspect = body.inspect === true || new URL(req.url).searchParams.get("inspect") === "1";
 
   // Common routing fields (accept scraper names and the earlier canonical names).
   const code = CODE_ALIASES[str(body.property ?? body.hotel, 16).toUpperCase()];
@@ -273,8 +301,18 @@ Deno.serve(async (req) => {
 
   // ---- CSV path (the scraper) ----
   if (csvText.trim()) {
+    // Inspect mode (read-only): reveal the parsed grid — where the key header
+    // words sit and the non-empty cells of the first rows — so a not-yet-wired
+    // statement's layout can be mapped exactly. Stores nothing. Trigger with
+    // body.inspect:true or ?inspect=1.
+    if (inspect) {
+      return json({
+        ok: true, inspected: true, stored: false, property: code, statement,
+        period: { year: yr, month: mo }, tab: str(body.tab, 120), preview: previewGrid(parseCsv(csvText)),
+      });
+    }
     if (statement !== "pnl") {
-      return json({ error: `CSV parsing for '${statement}' is not wired yet — send one sample CSV and it will be added.` }, 422);
+      return json({ error: `CSV parsing for '${statement}' is not wired yet — send one sample CSV (or POST with inspect:true) and it will be added.` }, 422);
     }
     const tab = str(body.tab, 120) || "CONSILIDATION (IDR)";
     const rows2d = parseCsv(csvText);
