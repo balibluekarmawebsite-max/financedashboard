@@ -238,9 +238,14 @@ parses and stores it. One POST per (property, statement, month).
 - Endpoint (POST + GET): `https://bmawlazbqdmkzrbcfxty.supabase.co/functions/v1/ingest`
 - Auth: `Authorization: Bearer <INGEST_API_KEY>` — one bearer token you issue.
 - POST body: `{ property, statement, period, tab, csv }` — `csv` is the source of
-  truth; the function parses it. `pnl` (CONSILIDATION (IDR)) → `line_items` is
-  wired; `balance_sheet`/`cash_flow` are added when a sample CSV arrives.
-- Idempotent: a re-POST replaces that month's rows for the tab (latest wins).
+  truth; the function parses it. `pnl` (CONSILIDATION (IDR)) → full `line_items`
+  **and** the 13 headline `metrics` (revenue, GOP, EBITDA, owner profit, cost,
+  payroll, revenue mix, rooms sold, ADR, RevPar, occupancy), so a brand-new month
+  lights up the **whole** dashboard (Portfolio / Performance / Ask AI / charts),
+  not only Full P&L. `balance_sheet`/`cash_flow` are added when a sample arrives.
+- Idempotent: a re-POST replaces that month's `line_items` for the tab and
+  rewrites its `uploads` + `metrics` (latest wins). Re-posting a month that was
+  Excel-loaded resets that month's audit `findings` (they hang off the upload).
 - Verify a month: `GET …/ingest?property=BKV&statement=pnl&year=2026&month=11`.
 - Full contract, column map and responses: `supabase/functions/ingest/README.md`.
 

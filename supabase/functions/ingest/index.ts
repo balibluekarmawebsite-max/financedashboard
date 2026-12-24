@@ -128,22 +128,60 @@ function parsePnlConsolidation(rows2d: string[][], sheet: string): PnlRow[] {
     if (ri === 0) continue; // header/title/period/created banner row
     const r = rows2d[ri];
     const label = cell(r, P.LINE).trim();
-    const section = cell(r, P.SECTION).trim();
+    const section13 = cell(r, P.SECTION).trim();
+    const vals = {
+      actual: acctNum(cell(r, P.ACTUAL)), budget: acctNum(cell(r, P.BUDGET)),
+      variance: acctNum(cell(r, P.VARIANCE)), last_month: acctNum(cell(r, P.LAST_MONTH)),
+      last_year: acctNum(cell(r, P.LAST_YEAR)), ytd_actual: acctNum(cell(r, P.YTD_ACTUAL)),
+      ytd_budget: acctNum(cell(r, P.YTD_BUDGET)),
+    };
+    const hasAmount = Object.values(vals).some((v) => v !== null);
     if (label) {
       if (BANNER.test(label)) continue; // stray banner text in the label column
-      out.push({
-        sheet, section: currentSection, line_item: label.slice(0, 300), row_index: ri,
-        actual: acctNum(cell(r, P.ACTUAL)), budget: acctNum(cell(r, P.BUDGET)),
-        variance: acctNum(cell(r, P.VARIANCE)), last_month: acctNum(cell(r, P.LAST_MONTH)),
-        last_year: acctNum(cell(r, P.LAST_YEAR)), ytd_actual: acctNum(cell(r, P.YTD_ACTUAL)),
-        ytd_budget: acctNum(cell(r, P.YTD_BUDGET)),
-      });
-    } else if (section && !BANNER.test(section)) {
-      currentSection = section.slice(0, 200); // section header — sets context, not a row
+      // Section header: a label-only row (no amounts) with an ALL-CAPS label
+      // (REVENUE, COST OF SALES, …). In this export they sit in the label
+      // column, not col 13. Totals (TOTAL REVENUE…) carry amounts, so stay rows.
+      if (!hasAmount && /[A-Z]/.test(label) && !/[a-z]/.test(label)) {
+        currentSection = label.replace(/\s+/g, " ").slice(0, 200);
+        continue;
+      }
+      out.push({ sheet, section: currentSection, line_item: label.slice(0, 300), row_index: ri, ...vals });
+    } else if (section13 && !BANNER.test(section13)) {
+      currentSection = section13.slice(0, 200); // spec-style section in col 13
     }
     // else: blank spacer — skip
   }
   return out;
+}
+
+// Derive the dashboard's headline metrics (metric_catalog keys) from the parsed
+// consolidation. Matched line-by-line against the Excel loader; values verified
+// against the live metrics table for BKV Nov 2026 (12/12 exact).
+function deriveMetrics(items: PnlRow[]): Record<string, number> {
+  const norm = (s: string | null) => String(s ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+  const first = (pred: (it: PnlRow) => boolean) => items.find(pred);
+  const v = (it?: PnlRow) => (it && it.actual != null ? Number(it.actual) : null);
+  const exact = (n: string) => (it: PnlRow) => norm(it.line_item) === n;
+  const starts = (n: string) => (it: PnlRow) => norm(it.line_item).startsWith(n);
+  const inRev = (n: string) => (it: PnlRow) => norm(it.section) === "REVENUE" && norm(it.line_item) === n;
+  const m: Record<string, number> = {};
+  const set = (k: string, val: number | null) => { if (val != null && Number.isFinite(val)) m[k] = val; };
+  set("total_revenue", v(first(exact("TOTAL REVENUE"))));
+  set("gop", v(first(starts("GROSS OPERATING INCOME"))));
+  set("ebitda", v(first(starts("TOTAL EBITDA"))));
+  set("nett_owner_profit", v(first(starts("NETT OWNER"))));
+  set("total_cost_of_sales", v(first(exact("TOTAL COST OF SALES"))));
+  set("total_payroll_dept", v(first(exact("TOTAL PAYROLL & RELATED EXPENSES")))); // first match = departmental
+  set("rooms_sold", v(first(exact("PAYING ROOM"))));
+  set("adr", v(first(exact("AVERAGE ROOM RATE"))));
+  set("revpar", v(first(exact("REVPAR"))));
+  set("revenue_room", v(first(inRev("ROOM"))));
+  set("revenue_fnb", v(first(inRev("FOOD & BEVERAGE"))));
+  set("revenue_spa", v(first(inRev("SPA"))));
+  const paying = v(first(exact("PAYING ROOM")));
+  const avail = v(first(exact("AVAILABLE ROOMS")));
+  if (paying != null && avail) set("occupancy", paying / avail); // sheet stores occupancy as %, so compute it
+  return m;
 }
 
 async function chunkInsert(supa: any, table: string, rows: any[]): Promise<string | null> {
@@ -248,7 +286,25 @@ Deno.serve(async (req) => {
     if (del.error) return json({ error: `delete line_items: ${del.error.message}` }, 500);
     const insErr = await chunkInsert(supa, "line_items", mapped);
     if (insErr) return json({ error: insErr }, 500);
-    return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: mapped.length });
+    // Also derive the headline metrics so a brand-new month lights up Portfolio /
+    // Performance / Ask AI, not just Full P&L. Replace the month's upload row
+    // (cascades its old metrics), then re-create upload + metrics.
+    const metrics = deriveMetrics(items);
+    const mkeys = Object.keys(metrics);
+    let metricCount = 0;
+    if (mkeys.length) {
+      const delU = await supa.from("uploads").delete().eq("hotel_id", hotelId).eq("period", period);
+      if (delU.error) return json({ error: `delete uploads: ${delU.error.message}` }, 500);
+      const { data: up, error: upErr } = await supa.from("uploads")
+        .insert({ hotel_id: hotelId, period, version: 1, source_filename: `vhp-scraper:${tab}`, status: "final", metric_count: mkeys.length })
+        .select("id");
+      if (upErr || !up?.[0]?.id) return json({ error: `insert upload: ${upErr?.message ?? "no id returned"}` }, 500);
+      const mrows = mkeys.map((k) => ({ upload_id: up[0].id, hotel_id: hotelId, period, metric_key: k, value: metrics[k], source_sheet: tab }));
+      const mErr = await chunkInsert(supa, "metrics", mrows);
+      if (mErr) return json({ error: mErr }, 500);
+      metricCount = mkeys.length;
+    }
+    return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: mapped.length, metrics: metricCount });
   }
 
   // ---- Pre-parsed array path (manual / testing: rows=[...] or statement/accounts=[...]) ----

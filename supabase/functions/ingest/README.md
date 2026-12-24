@@ -43,12 +43,25 @@ The 26-column consolidation layout is parsed to `line_items`:
 | 7 LAST MONTH | `last_month` | 15 YTD ACTUAL | `ytd_actual` |
 |  |  | 17 YTD BUDGET | `ytd_budget` |
 
-- Row 0 (title/period/created banner) is skipped. A row with col 13 set is a
-  section header (sets context); a row with col 14 set is a line/total. Blank
-  spacer rows are skipped. Numbers: commas/spaces stripped, `(x)` → −x,
-  `#REF!`/blank → null. The statistics block (Room Count, Occupancy, ADR,
+- Row 0 (title/period/created banner) is skipped. Section headers (`REVENUE`,
+  `COST OF SALES`, `PAYROLL & RELATED EXPENSES`, …) arrive as **label-only,
+  ALL-CAPS rows with no amounts**: they set `section` for the lines beneath and
+  are not stored as rows. Any row carrying an amount is a line/total (even an
+  all-caps `TOTAL REVENUE`). A col-13 value is still honoured as a fallback
+  section. Blank spacers are skipped. Numbers: commas/spaces stripped, `(x)` →
+  −x, `#REF!`/blank → null. The statistics block (Room Count, Occupancy, ADR,
   RevPar) is kept as line items (values are counts/ratios, stored as given).
 - `row_index` = the CSV source row number (keeps order + uniqueness).
+
+**Headline metrics.** Each P&L POST also derives the dashboard's 13 headline
+metrics (`total_revenue`, `gop`, `ebitda`, `nett_owner_profit`,
+`total_cost_of_sales`, `total_payroll_dept`, `revenue_room` / `revenue_fnb` /
+`revenue_spa`, `rooms_sold`, `adr`, `revpar`, `occupancy`) from those lines and
+writes them to `metrics` — so a brand-new month populates Portfolio /
+Performance Report / Ask AI / charts, not only Full P&L. Occupancy is computed
+as `Paying Room ÷ Available Rooms` (the sheet stores it as a %). This replaces
+the month's `uploads` row, which cascades its previous `metrics` and any audit
+`findings` for that month.
 
 ### Balance Sheet / Cash Flow
 
@@ -64,7 +77,8 @@ than append.
 
 ### POST responses
 
-- `200 { ok:true, property, statement, period:{year,month}, tab, rows:N }`
+- `200 { ok:true, property, statement, period:{year,month}, tab, rows:N, metrics:M }`
+  — `rows` = line items stored, `metrics` = headline metrics derived.
 - `400` bad property/period, or no line items found in the CSV — **no retry**.
 - `401` missing/invalid bearer token.
 - `413` payload over 12 MB.
