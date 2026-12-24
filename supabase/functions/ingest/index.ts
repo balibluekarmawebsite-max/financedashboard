@@ -18,7 +18,7 @@
 //     "currency":"IDR", "tab":"CONSILIDATION (IDR)", "format":"csv",
 //     "csv":"<raw CSV text>" }
 //   property: BKDS=Seminyak->BKS, BKDU=Ubud->BKU, BKV/BKDV=Village->BKV.
-//   statement: "pnl" (wired) | "balance_sheet" | "cash_flow" (send a sample to wire).
+//   statement: "pnl" | "balance_sheet" | "cash_flow" (all wired).
 //   period: best-effort; if absent, derived from the CSV "Accounting Period:" header.
 //
 // Idempotent (UPSERT/REPLACE): a re-POST for the same (property, statement,
@@ -362,6 +362,67 @@ function parseBsMacro(rows2d: string[][]): BsAcct[] {
   return out;
 }
 
+// ---- Cash Flow parser (statement "cash_flow", tab "CASH FLOW") --------------
+// A three-section statement: OPERATING / INVESTMENT / FUNDING ACTIVITIES, each
+// with inflow lines, a "Cash Inflow" total, outflow lines (parenthesised
+// negatives), a "Cash Outflow" total and a "CASH FLOW FROM (TO) ..." subtotal;
+// then NET CASH FLOW INCREASE (DECREASE) and CASH & CASH EQUIVALENTS beginning /
+// ending. Columns: A label, B amount (Rp), C %, F last-year amount, G %.
+// Reconciles: beginning + net = ending = BS-Rp "Cash And Bank". Rows before the
+// first section (title / period / column-header banner) are skipped, and parsing
+// stops at the ENDING line so any stray trailing cell is dropped.
+interface CfLine {
+  section: string | null; line_item: string; flow: string; row_index: number;
+  amount: number | null; pct: number | null; amount_ly: number | null; pct_ly: number | null; is_total: boolean;
+}
+function cfPct(raw: unknown): number | null {
+  const s = String(raw ?? "").trim().replace(/%/g, "");
+  return s === "" ? null : acctNum(s);
+}
+function parseCashFlow(rows2d: string[][]): CfLine[] {
+  const out: CfLine[] = [];
+  let section: string | null = null;
+  for (let r = 0; r < rows2d.length; r++) {
+    const row = rows2d[r];
+    if (!String(row[0] ?? "").trim()) continue;
+    // Rebuild the label: an unquoted embedded comma (e.g. "CASH & CASH
+    // EQUIVALENTS, BEGINNING OF PERIOD") splits it across the first cells, which
+    // also pushes the amount columns right. Consume leading non-numeric cells as
+    // label; `shift` is how far the value columns (B/C … F/G) moved.
+    let endText = 0;
+    for (let c = 1; c <= 3 && c < row.length; c++) {
+      const cell = String(row[c] ?? "").trim();
+      if (cell === "" || bsNum(row[c]) !== null) break;
+      endText = c;
+    }
+    const label = row.slice(0, endText + 1).map((x) => String(x ?? "").trim()).filter(Boolean).join(" ").replace(/\s+/g, " ");
+    const shift = endText;
+    const U = label.toUpperCase();
+    const sm = /^(OPERATING|INVESTMENT|INVESTING|FUNDING|FINANCING)\b.*ACTIVIT/.exec(U);
+    if (sm) {
+      section = sm[1] === "INVESTING" ? "INVESTMENT" : sm[1] === "FINANCING" ? "FUNDING" : sm[1];
+      out.push({ section, line_item: label.slice(0, 300), flow: "section", row_index: r + 1, amount: null, pct: null, amount_ly: null, pct_ly: null, is_total: false });
+      continue;
+    }
+    const amount = bsNum(row[1 + shift]);
+    const amount_ly = (5 + shift) < row.length ? bsNum(row[5 + shift]) : null;
+    const pct = cfPct(row[2 + shift]);
+    const pct_ly = (6 + shift) < row.length ? cfPct(row[6 + shift]) : null;
+    let flow: string, sec: string | null = section, total = false;
+    if (/^NET CASH FLOW/.test(U)) { flow = "net"; sec = null; total = true; }
+    else if (/BEGINNING/.test(U)) { flow = "beginning"; sec = null; total = true; }
+    else if (/ENDING/.test(U)) { flow = "ending"; sec = null; total = true; }
+    else if (section === null) { continue; }                         // banner rows before the first section
+    else if (/^(TOTAL )?CASH INFLOW/.test(U)) { flow = "inflow_total"; total = true; }
+    else if (/^(TOTAL )?CASH OUTFLOW/.test(U)) { flow = "outflow_total"; total = true; }
+    else if (/^CASH FLOW (FROM|TO)/.test(U)) { flow = "activity"; total = true; }
+    else { flow = (amount != null && amount < 0) ? "outflow" : "inflow"; }
+    out.push({ section: sec, line_item: label.replace(/\s+/g, " ").slice(0, 300), flow, row_index: r + 1, amount, pct, amount_ly, pct_ly, is_total: total });
+    if (flow === "ending") break;                                    // statement ends here
+  }
+  return out;
+}
+
 async function chunkInsert(supa: any, table: string, rows: any[]): Promise<string | null> {
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await supa.from(table).insert(rows.slice(i, i + 500));
@@ -404,7 +465,7 @@ Deno.serve(async (req) => {
     let hotels; try { hotels = await hotelsById(); } catch (e) { return json({ error: String(e) }, 500); }
     const hotelId = hotels.find((h) => h.code === code)?.id;
     if (!hotelId) return json({ error: `Hotel ${code} not in database.` }, 400);
-    const table = statement === "balance_sheet" ? "bs_lines" : "line_items";
+    const table = statement === "balance_sheet" ? "bs_lines" : statement === "cash_flow" ? "cf_lines" : "line_items";
     const { count } = await supa.from(table).select("*", { count: "exact", head: true })
       .eq("hotel_id", hotelId).eq("period", period);
     const { data: last } = await supa.from(table).select("created_at")
@@ -502,6 +563,23 @@ Deno.serve(async (req) => {
         return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: rows.length });
       }
       return json({ error: `Unknown balance_sheet tab '${tab}'. Expected BS-Rp / BS-US$ / Sched A.x / Macro.` }, 422);
+    }
+
+    // ---- Cash Flow (single tab "CASH FLOW") → cf_lines. Replaces the month.
+    if (statement === "cash_flow") {
+      const lines = parseCashFlow(rows2d);
+      if (!lines.length) return json({ error: "No cash-flow lines found (expected the 'CASH FLOW' tab with OPERATING / INVESTMENT / FUNDING sections)." }, 400);
+      const rows = lines.map((l) => ({ hotel_id: hotelId, period, ...l }));
+      const del = await supa.from("cf_lines").delete().eq("hotel_id", hotelId).eq("period", period);
+      if (del.error) return json({ error: `delete cf_lines: ${del.error.message}` }, 500);
+      const insErr = await chunkInsert(supa, "cf_lines", rows);
+      if (insErr) return json({ error: insErr }, 500);
+      // Reconciliation self-check (surfaced, non-fatal): beginning + net = ending.
+      const amt = (f: string) => lines.find((l) => l.flow === f)?.amount ?? null;
+      const beginning = amt("beginning"), net = amt("net"), ending = amt("ending");
+      const reconciles = beginning != null && net != null && ending != null
+        ? Math.abs((beginning + net) - ending) < 2 : null;
+      return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: rows.length, reconciles });
     }
 
     if (statement !== "pnl") {

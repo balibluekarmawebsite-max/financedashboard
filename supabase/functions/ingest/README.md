@@ -88,9 +88,35 @@ routes by `tab`:
 - Response: `{ ok:true, …, tab, rows:N }` — plus `currency` for `BS-Rp`/`BS-US$`
   and `schedule` for a schedule.
 
-### Cash Flow — not wired
+### Cash Flow (`statement: "cash_flow"`, tab `CASH FLOW`) → `cf_lines`
 
-Returns `422`. Send one sample (or POST with `inspect:true`) to map it.
+The three-section statement — **OPERATING / INVESTMENT / FUNDING ACTIVITIES** —
+each with inflow lines, a `Cash Inflow` total, outflow lines (parenthesised
+negatives), a `Cash Outflow` total and a `CASH FLOW FROM (TO) …` activity
+subtotal; then `NET CASH FLOW INCREASE (DECREASE)` and `CASH & CASH EQUIVALENTS`
+beginning / ending.
+
+| CSV col | → | CSV col | → |
+|---|---|---|---|
+| A label | `line_item` | F last-year amount | `amount_ly` |
+| B amount (Rp) | `amount` | G last-year % | `pct_ly` |
+| C % | `pct` | | |
+
+- Each row is classified into `flow`: `section` / `inflow` / `outflow` /
+  `inflow_total` / `outflow_total` / `activity` / `net` / `beginning` / `ending`
+  (section + totals carry `is_total`). Rows before the first section (title /
+  period / column-header banner) are skipped, and parsing **stops at the ENDING
+  line**, so any stray trailing cell is dropped.
+- A label split by an unquoted embedded comma (e.g. `CASH & CASH EQUIVALENTS,
+  BEGINNING OF PERIOD`) is rejoined, and the value columns shift with it.
+- Numbers like `BS-Rp`: commas + `(x)` negatives; `#REF!`/blank → null.
+- Idempotent: a re-POST replaces the month's `cf_lines`. `cf_lines` references
+  hotels directly (no `uploads` row).
+- **Self-check:** the response includes `reconciles` — `true` when
+  `beginning + net = ending` (which also equals the BS `Cash And Bank`).
+- Response: `{ ok:true, …, tab, rows:N, reconciles }`.
+- The workbook's other tab, `MACRO`, is the same COA ledger as the balance
+  sheet's — post that as `balance_sheet` / `Macro`, not here.
 
 **Inspect mode (read-only, for mapping a new layout).** POST any statement with
 `"inspect": true` (or `?inspect=1`): the function returns a `preview` — where the

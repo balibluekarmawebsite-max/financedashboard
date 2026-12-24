@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, Building2, FileText, Landmark, Scale, ShieldCheck, Sparkles, Table2, UploadCloud } from "lucide-react";
+import { ArrowLeftRight, BarChart3, Building2, FileText, Landmark, Scale, ShieldCheck, Sparkles, Table2, UploadCloud } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -13,6 +13,7 @@ const items = [
   { title: "Performance Report", url: "/report", icon: FileText },
   { title: "Full P&L", url: "/pnl", icon: Table2 },
   { title: "Balance Sheet", url: "/balance-sheet", icon: Scale },
+  { title: "Cash Flow", url: "/cash-flow", icon: ArrowLeftRight },
   { title: "Audit & Trust", url: "/audit", icon: ShieldCheck },
   { title: "Upload Center", url: "/upload", icon: UploadCloud },
   { title: "BP 2027 Budget", url: "/budget", icon: Landmark },

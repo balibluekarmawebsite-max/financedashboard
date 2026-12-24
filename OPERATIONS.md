@@ -244,7 +244,8 @@ parses and stores it. One POST per (property, statement, month).
   lights up the **whole** dashboard (Portfolio / Performance / Ask AI / charts),
   not only Full P&L. `balance_sheet` is wired too: POST each tab — `BS-Rp` /
   `BS-US$` → `bs_lines`, `Sched A.1`–`A.23` → `bs_schedule_items`, `Macro` →
-  `bs_accounts`. `cash_flow` is added when a sample arrives.
+  `bs_accounts`. `cash_flow` (tab `CASH FLOW`) → `cf_lines`, the three-section
+  statement; its response carries `reconciles` (beginning + net = ending).
 - Idempotent: a re-POST replaces that month's `line_items` for the tab and
   rewrites its `uploads` + `metrics` (latest wins). Re-posting a month that was
   Excel-loaded resets that month's audit `findings` (they hang off the upload).
@@ -278,13 +279,15 @@ November 2026 — 1 P&L tab + up to 25 balance-sheet tabs, × 3 properties.
 | `balance_sheet` | `Sched A.1` … `A.23` | `bs_schedule_items` | Schedule drill-down / tie-out |
 | `balance_sheet` | `Macro` | `bs_accounts` | COA account-level detail |
 | `balance_sheet` | `BS-US$` | `bs_lines` (USD) | Optional — only if you track USD |
+| `cash_flow` | `CASH FLOW` | `cf_lines` | Statement of cash flows (its own page) |
 
 - **P&L is one tab.** `CONSILIDATION (IDR)` is the entire P&L feed; nothing else
   is needed for the P&L side (it also derives the 13 headline metrics).
 - **Balance Sheet is multi-tab.** `BS-Rp` alone makes the Balance Sheet page show
   and balance; add the 23 schedules + `Macro` for the full supporting detail.
-- `cash_flow` is **not wired yet** (no table or page). POST it with
-  `"inspect": true` to map its layout when you want it added.
+- **Cash Flow is one tab** (`CASH FLOW`). The cash-flow workbook's other tab,
+  `MACRO`, is the same COA ledger — post it as `balance_sheet`/`Macro`, or skip
+  it; don't post it as `cash_flow`.
 
 Monthly sanity check (what "good" looks like — all held for Nov 2026 across the
 three properties):
@@ -297,6 +300,9 @@ three properties):
 3. **Freshness:** the rows' `created_at` is the day the scraper ran (a re-POST
    replaces that tab's scope: `BS-Rp`/`BS-US$` by currency, `Sched A.N` by
    schedule, `Macro` for the month).
+4. **Cash flow reconciles:** `cash_flow` → `cf_lines`; beginning + net = ending,
+   and ending equals the BS `Cash And Bank`. The POST response's `reconciles:true`
+   confirms it, and the Cash Flow page shows the same check.
 
 ---
 
