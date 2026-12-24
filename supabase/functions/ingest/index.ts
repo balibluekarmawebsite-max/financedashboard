@@ -211,6 +211,157 @@ function previewGrid(grid: string[][]): unknown {
   return { totalRows: grid.length, maxCols: grid.reduce((m, r) => Math.max(m, r.length), 0), headerHits, rows };
 }
 
+// ---- Balance Sheet parsers (ported from services/parser/extract_bs.py) ------
+// The scraper's CSV crams the sheet title, period, "Created", the column header
+// and the FIRST section into row 0; real rows start at row 1. Section headers
+// inside the body are text-only rows (no amounts). BS-Rp/Sched use commas and
+// (x)-negatives with a bare "-" = 0; Macro is raw numbers. Validated against the
+// live backfill for BKV Nov 2026 (bs_lines 52/52, Sched A.1 20/20, accounts).
+
+function bsNum(raw: unknown): number | null {
+  const s = String(raw ?? "").trim();
+  if (s === "") return null;                                   // blank → null (marks a section-header row)
+  if (s === "-" || s === "\u2013" || s === "\u2014") return 0; // a bare dash means zero
+  return acctNum(raw);
+}
+
+function bsColsWith(row: string[], needle: string): number[] {
+  const up = needle.toUpperCase();
+  const out: number[] = [];
+  for (let j = 0; j < row.length; j++) if (String(row[j] ?? "").toUpperCase().includes(up)) out.push(j);
+  return out;
+}
+function bsColWith(row: string[], needle: string): number | null {
+  const cs = bsColsWith(row, needle);
+  return cs.length ? cs[0] : null;
+}
+function bsFindHeader(rows: string[][], needle: string, limit = 20): number {
+  const up = needle.toUpperCase();
+  for (let i = 0; i < Math.min(rows.length, limit); i++)
+    for (const c of rows[i]) if (String(c ?? "").toUpperCase().includes(up)) return i;
+  return -1;
+}
+// The last "<n>. SECTION NAME" crammed into a header cell (e.g. "1. CURRENT ASSETS").
+function bsTrailingSection(headerCell: string): string | null {
+  const parts = String(headerCell ?? "").split(/\s{2,}/).map((p) => p.trim()).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) if (/^\d+\.\s/.test(parts[i])) return parts[i];
+  return null;
+}
+
+interface BsLine {
+  currency: string; side: string; section: string | null; line_item: string; sch_ref: string | null;
+  row_index: number; this_month: number | null; last_month: number | null; is_total: boolean;
+}
+interface BsSched {
+  schedule: string; schedule_title: string | null; section: string | null; line_item: string;
+  row_index: number; current_month: number | null; last_month: number | null; is_total: boolean;
+}
+interface BsAcct {
+  coa_group: string | null; coa_code: string | null; description: string | null; row_index: number;
+  current_month: number | null; last_month: number | null; last_year: number | null;
+}
+
+// BS-Rp / BS-US$ — the two-sided statement → bs_lines.
+function parseBsStatement(rows2d: string[][], tab: string): BsLine[] {
+  const currency = /US/i.test(tab) ? "USD" : "IDR";
+  const hr = bsFindHeader(rows2d, "THIS MONTH");
+  if (hr < 0) return [];
+  const header = rows2d[hr];
+  const thisCols = bsColsWith(header, "THIS MONTH").sort((a, b) => a - b);
+  if (!thisCols.length) return [];
+  const sides = thisCols.map((c, idx) => ({
+    side: idx === 0 ? "asset" : "liability", desc: c - 2, sch: c - 1, cur: c, last: c + 1,
+  }));
+  const section: Record<string, string | null> = {};
+  for (const s of sides) section[s.side] = bsTrailingSection(header[s.desc] ?? "");
+  const SKIP = new Set(["ASSETS", "LIABILITIES & CAPITALS", "LIABILITIES & CAPITAL"]);
+  const out: BsLine[] = [];
+  for (let r = hr + 1; r < rows2d.length; r++) {
+    const row = rows2d[r];
+    for (const s of sides) {
+      const desc = String(row[s.desc] ?? "").trim();
+      if (!desc) continue;
+      const cur = s.cur < row.length ? bsNum(row[s.cur]) : null;
+      const last = s.last < row.length ? bsNum(row[s.last]) : null;
+      const sch = String(row[s.sch] ?? "").trim();
+      if (cur === null && last === null) {
+        if (!SKIP.has(desc.toUpperCase())) section[s.side] = desc.replace(/\s+/g, " ").slice(0, 200);
+        continue;
+      }
+      out.push({
+        currency, side: s.side, section: section[s.side], line_item: desc.replace(/\s+/g, " ").slice(0, 300),
+        sch_ref: sch || null, row_index: r + 1, this_month: cur, last_month: last,
+        is_total: /^(TOTAL|BOOK VALUE)/i.test(desc),
+      });
+    }
+  }
+  return out;
+}
+
+// Sched A.1 .. A.23 → bs_schedule_items.
+function parseBsSchedule(rows2d: string[][], tab: string): BsSched[] {
+  const schedule = tab.replace(/sched/i, "").trim() || tab;
+  const hr = bsFindHeader(rows2d, "CURRENT MONTH");
+  if (hr < 0) return [];
+  const header = rows2d[hr];
+  const cur = bsColWith(header, "CURRENT MONTH");
+  const descC = bsColWith(header, "DESCRIPTION");
+  let last = bsColWith(header, "LAST MONTH");
+  if (cur === null || descC === null) return [];
+  if (last === null) last = cur + 1;
+  const parts = String(header[descC] ?? "").split(/\s{2,}/).map((p) => p.trim()).filter(Boolean);
+  const title = parts.length ? parts[0] : "";
+  let section: string | null = null;
+  const di = parts.findIndex((p) => p.toUpperCase() === "DESCRIPTION");
+  if (di >= 0 && di + 1 < parts.length) section = parts[di + 1];
+  const out: BsSched[] = [];
+  for (let r = hr + 1; r < rows2d.length; r++) {
+    const row = rows2d[r];
+    const desc = String(row[descC] ?? "").trim();
+    if (!desc) continue;
+    const curV = cur < row.length ? bsNum(row[cur]) : null;
+    const lastV = last < row.length ? bsNum(row[last]) : null;
+    if (curV === null && lastV === null) { section = desc.replace(/\s+/g, " ").slice(0, 200); continue; }
+    out.push({
+      schedule, schedule_title: title || null, section, line_item: desc.replace(/\s+/g, " ").slice(0, 300),
+      row_index: r + 1, current_month: curV, last_month: lastV, is_total: /^TOTAL/i.test(desc),
+    });
+  }
+  return out;
+}
+
+// Macro — the COA trial balance → bs_accounts.
+function parseBsMacro(rows2d: string[][]): BsAcct[] {
+  const hr = bsFindHeader(rows2d, "CURRENT MONTH");
+  if (hr < 0) return [];
+  const header = rows2d[hr];
+  const coaC = bsColWith(header, "COA");
+  const descC = bsColWith(header, "DESCRIPTION");
+  const cur = bsColWith(header, "CURRENT MONTH");
+  let last = bsColWith(header, "LAST MONTH");
+  const ly = bsColWith(header, "LAST YEAR");
+  if (coaC === null || descC === null || cur === null) return [];
+  if (last === null) last = cur + 1;
+  let group: string | null = null;
+  const gm = String(header[coaC] ?? "").replace(/^\s*COA\s*/i, "").trim();
+  if (/^\d{3,4}\s*-\s/.test(gm)) group = gm;
+  const out: BsAcct[] = [];
+  for (let r = hr + 1; r < rows2d.length; r++) {
+    const row = rows2d[r];
+    const code = String(row[coaC] ?? "").trim();
+    const desc = String(row[descC] ?? "").trim();
+    if (code && code.includes(" - ") && /^\d{3,4}$/.test(code.slice(0, 4).trim()) && !desc) { group = code; continue; }
+    if (!code && !desc) continue;
+    out.push({
+      coa_group: group, coa_code: code || null, description: desc || null, row_index: r + 1,
+      current_month: cur < row.length ? bsNum(row[cur]) : null,
+      last_month: last < row.length ? bsNum(row[last]) : null,
+      last_year: ly !== null && ly < row.length ? bsNum(row[ly]) : null,
+    });
+  }
+  return out;
+}
+
 async function chunkInsert(supa: any, table: string, rows: any[]): Promise<string | null> {
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await supa.from(table).insert(rows.slice(i, i + 500));
@@ -311,16 +462,57 @@ Deno.serve(async (req) => {
         period: { year: yr, month: mo }, tab: str(body.tab, 120), preview: previewGrid(parseCsv(csvText)),
       });
     }
+    const tab = str(body.tab, 120);
+    const rows2d = parseCsv(csvText);
+
+    // ---- Balance Sheet (multi-tab): BS-Rp/BS-US$ → bs_lines, Sched A.x →
+    // bs_schedule_items, Macro → bs_accounts. Each tab replaces only its own
+    // scope for the month. bs_* tables reference hotels directly (no uploads).
+    if (statement === "balance_sheet") {
+      if (/^BS[-\s]/i.test(tab)) {
+        const currency = /US/i.test(tab) ? "USD" : "IDR";
+        const lines = parseBsStatement(rows2d, tab);
+        if (!lines.length) return json({ error: "No balance-sheet statement lines found (check the BS-Rp layout)." }, 400);
+        const rows = lines.map((l) => ({ hotel_id: hotelId, period, ...l }));
+        const del = await supa.from("bs_lines").delete().eq("hotel_id", hotelId).eq("period", period).eq("currency", currency);
+        if (del.error) return json({ error: `delete bs_lines: ${del.error.message}` }, 500);
+        const insErr = await chunkInsert(supa, "bs_lines", rows);
+        if (insErr) return json({ error: insErr }, 500);
+        return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, currency, rows: rows.length });
+      }
+      if (/^SCHED/i.test(tab)) {
+        const schedItems = parseBsSchedule(rows2d, tab);
+        if (!schedItems.length) return json({ error: `No schedule lines found for '${tab}'.` }, 400);
+        const schedule = schedItems[0].schedule;
+        const rows = schedItems.map((s) => ({ hotel_id: hotelId, period, ...s }));
+        const del = await supa.from("bs_schedule_items").delete().eq("hotel_id", hotelId).eq("period", period).eq("schedule", schedule);
+        if (del.error) return json({ error: `delete bs_schedule_items: ${del.error.message}` }, 500);
+        const insErr = await chunkInsert(supa, "bs_schedule_items", rows);
+        if (insErr) return json({ error: insErr }, 500);
+        return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, schedule, rows: rows.length });
+      }
+      if (/^MACRO$/i.test(tab.trim())) {
+        const accts = parseBsMacro(rows2d);
+        if (!accts.length) return json({ error: "No Macro accounts found (check the Macro layout)." }, 400);
+        const rows = accts.map((a) => ({ hotel_id: hotelId, period, ...a }));
+        const del = await supa.from("bs_accounts").delete().eq("hotel_id", hotelId).eq("period", period);
+        if (del.error) return json({ error: `delete bs_accounts: ${del.error.message}` }, 500);
+        const insErr = await chunkInsert(supa, "bs_accounts", rows);
+        if (insErr) return json({ error: insErr }, 500);
+        return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: rows.length });
+      }
+      return json({ error: `Unknown balance_sheet tab '${tab}'. Expected BS-Rp / BS-US$ / Sched A.x / Macro.` }, 422);
+    }
+
     if (statement !== "pnl") {
       return json({ error: `CSV parsing for '${statement}' is not wired yet — send one sample CSV (or POST with inspect:true) and it will be added.` }, 422);
     }
-    const tab = str(body.tab, 120) || "CONSILIDATION (IDR)";
-    const rows2d = parseCsv(csvText);
-    const items = parsePnlConsolidation(rows2d, tab);
+    const pnlTab = tab || "CONSILIDATION (IDR)";
+    const items = parsePnlConsolidation(rows2d, pnlTab);
     if (items.length === 0) return json({ error: "No P&L line items found in the CSV (check the tab/layout)." }, 400);
     const mapped = items.map((it) => ({ hotel_id: hotelId, period, ...it }));
     // Replace this tab's rows for the month (keeps any other sheets intact).
-    const del = await supa.from("line_items").delete().eq("hotel_id", hotelId).eq("period", period).eq("sheet", tab);
+    const del = await supa.from("line_items").delete().eq("hotel_id", hotelId).eq("period", period).eq("sheet", pnlTab);
     if (del.error) return json({ error: `delete line_items: ${del.error.message}` }, 500);
     const insErr = await chunkInsert(supa, "line_items", mapped);
     if (insErr) return json({ error: insErr }, 500);
@@ -334,15 +526,15 @@ Deno.serve(async (req) => {
       const delU = await supa.from("uploads").delete().eq("hotel_id", hotelId).eq("period", period);
       if (delU.error) return json({ error: `delete uploads: ${delU.error.message}` }, 500);
       const { data: up, error: upErr } = await supa.from("uploads")
-        .insert({ hotel_id: hotelId, period, version: 1, source_filename: `vhp-scraper:${tab}`, status: "final", metric_count: mkeys.length })
+        .insert({ hotel_id: hotelId, period, version: 1, source_filename: `vhp-scraper:${pnlTab}`, status: "final", metric_count: mkeys.length })
         .select("id");
       if (upErr || !up?.[0]?.id) return json({ error: `insert upload: ${upErr?.message ?? "no id returned"}` }, 500);
-      const mrows = mkeys.map((k) => ({ upload_id: up[0].id, hotel_id: hotelId, period, metric_key: k, value: metrics[k], source_sheet: tab }));
+      const mrows = mkeys.map((k) => ({ upload_id: up[0].id, hotel_id: hotelId, period, metric_key: k, value: metrics[k], source_sheet: pnlTab }));
       const mErr = await chunkInsert(supa, "metrics", mrows);
       if (mErr) return json({ error: mErr }, 500);
       metricCount = mkeys.length;
     }
-    return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab, rows: mapped.length, metrics: metricCount });
+    return json({ ok: true, property: code, statement, period: { year: yr, month: mo }, tab: pnlTab, rows: mapped.length, metrics: metricCount });
   }
 
   // ---- Pre-parsed array path (manual / testing: rows=[...] or statement/accounts=[...]) ----

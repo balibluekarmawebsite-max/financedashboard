@@ -63,18 +63,39 @@ as `Paying Room ÷ Available Rooms` (the sheet stores it as a %). This replaces
 the month's `uploads` row, which cascades its previous `metrics` and any audit
 `findings` for that month.
 
-### Balance Sheet / Cash Flow
+### Balance Sheet (`statement: "balance_sheet"`) — multi-tab
 
-Transport is identical; the layouts differ. Until a layout is wired, those POSTs
-return `422` (the scraper won't retry).
+A balance sheet is several sheets; POST each as its own `tab`. The function
+routes by `tab`:
 
-**Inspect mode (read-only, for mapping a new layout).** POST the statement with
-`"inspect": true` in the body (or add `?inspect=1`). The function parses the CSV
-and returns a `preview` — where the key header words (`THIS MONTH`, `CURRENT
-MONTH`, `DESCRIPTION`, `COA`, …) sit, plus the non-empty cells of the first ~70
-rows — and **stores nothing**: `{ ok:true, inspected:true, stored:false,
-preview }`. This is how a new statement's columns get mapped before the real
-parser is added. Works for any statement.
+| `tab` | → table | Layout |
+|---|---|---|
+| `BS-Rp` / `BS-US$` | `bs_lines` | Two-sided Assets │ Liabilities (currency from the tab name) |
+| `Sched A.1` … `A.23` | `bs_schedule_items` | One supporting schedule each |
+| `Macro` | `bs_accounts` | COA trial balance (current / last month / last year) |
+
+- Columns are found by **header text** (`THIS MONTH`, `CURRENT MONTH`,
+  `DESCRIPTION`, `COA`, `SCH`), so per-property quirks are tolerated. The export
+  crams the title, period, `Created`, the column header and the **first** section
+  into row 0; that first section is unpacked (e.g. `1. CURRENT ASSETS`,
+  `HOUSE BANK`, `0110 - CASH & BANK`). Body section headers are text-only rows.
+- Numbers: `BS-Rp`/`Sched` use commas + `(x)`-negatives with a bare `-` = 0;
+  `Macro` is raw (decimals, leading `-`). `#REF!`/blank → null.
+- Idempotent per scope: `BS-Rp`/`BS-US$` replace that **currency**'s lines;
+  `Sched A.x` replaces that **schedule**; `Macro` replaces the month's accounts.
+  `bs_*` tables reference hotels directly (no `uploads` row), so audit findings
+  are untouched.
+- Response: `{ ok:true, …, tab, rows:N }` — plus `currency` for `BS-Rp`/`BS-US$`
+  and `schedule` for a schedule.
+
+### Cash Flow — not wired
+
+Returns `422`. Send one sample (or POST with `inspect:true`) to map it.
+
+**Inspect mode (read-only, for mapping a new layout).** POST any statement with
+`"inspect": true` (or `?inspect=1`): the function returns a `preview` — where the
+key header words sit, plus the non-empty cells of the first ~70 rows — and
+**stores nothing**: `{ ok:true, inspected:true, stored:false, preview }`.
 
 ### Idempotency — REPLACE, latest wins
 

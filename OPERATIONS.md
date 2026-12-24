@@ -242,7 +242,9 @@ parses and stores it. One POST per (property, statement, month).
   **and** the 13 headline `metrics` (revenue, GOP, EBITDA, owner profit, cost,
   payroll, revenue mix, rooms sold, ADR, RevPar, occupancy), so a brand-new month
   lights up the **whole** dashboard (Portfolio / Performance / Ask AI / charts),
-  not only Full P&L. `balance_sheet`/`cash_flow` are added when a sample arrives.
+  not only Full P&L. `balance_sheet` is wired too: POST each tab — `BS-Rp` /
+  `BS-US$` → `bs_lines`, `Sched A.1`–`A.23` → `bs_schedule_items`, `Macro` →
+  `bs_accounts`. `cash_flow` is added when a sample arrives.
 - Idempotent: a re-POST replaces that month's `line_items` for the tab and
   rewrites its `uploads` + `metrics` (latest wins). Re-posting a month that was
   Excel-loaded resets that month's audit `findings` (they hang off the upload).
