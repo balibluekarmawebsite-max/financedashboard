@@ -265,6 +265,39 @@ month is ingested it appears on the dashboard and the **Download** buttons
 regenerate the styled Excel — so the scraper feeds both the dashboard and the
 workbook from one call.
 
+### 2.10 Complete monthly feed — what the scraper posts for a full dataset
+
+For a month to be **complete** (both P&L and Balance Sheet), the scraper posts
+this set **per property** (BKS, BKU, BKV). This is exactly the run validated for
+November 2026 — 1 P&L tab + up to 25 balance-sheet tabs, × 3 properties.
+
+| Statement | Tab(s) to POST | → table | Required? |
+|---|---|---|---|
+| `pnl` | `CONSILIDATION (IDR)` | `line_items` + `metrics` | **Yes** — lights up the whole dashboard |
+| `balance_sheet` | `BS-Rp` | `bs_lines` | **Yes** — the statement, and it must balance |
+| `balance_sheet` | `Sched A.1` … `A.23` | `bs_schedule_items` | Schedule drill-down / tie-out |
+| `balance_sheet` | `Macro` | `bs_accounts` | COA account-level detail |
+| `balance_sheet` | `BS-US$` | `bs_lines` (USD) | Optional — only if you track USD |
+
+- **P&L is one tab.** `CONSILIDATION (IDR)` is the entire P&L feed; nothing else
+  is needed for the P&L side (it also derives the 13 headline metrics).
+- **Balance Sheet is multi-tab.** `BS-Rp` alone makes the Balance Sheet page show
+  and balance; add the 23 schedules + `Macro` for the full supporting detail.
+- `cash_flow` is **not wired yet** (no table or page). POST it with
+  `"inspect": true` to map its layout when you want it added.
+
+Monthly sanity check (what "good" looks like — all held for Nov 2026 across the
+three properties):
+
+1. **Balances:** every `BS-Rp` has `TOTAL ASSETS` = `TOTAL LIABILITIES & CAPITAL`.
+2. **Schedule ties:** each `Sched A.N` grand total equals its `BS-Rp` line — with
+   one accounting nuance: the **fixed-asset schedules (A.8 / A.9 / A.10) tie to
+   the net `BOOK VALUE` line**, not the gross cost line, because gross −
+   accumulated depreciation = the schedule's net total.
+3. **Freshness:** the rows' `created_at` is the day the scraper ran (a re-POST
+   replaces that tab's scope: `BS-Rp`/`BS-US$` by currency, `Sched A.N` by
+   schedule, `Macro` for the month).
+
 ---
 
 ## 3. Redeploy the website (only when code changes)
